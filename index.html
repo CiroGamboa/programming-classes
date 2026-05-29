@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Clases de Programación</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Material del curso de programación: Git, terminal, sistemas operativos y Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e0d;
+    --bg-2: #0f1514;
+    --fg: #e8e6e1;
+    --fg-dim: #8a8780;
+    --fg-dimmer: #5a5750;
+    --accent: #ff5722;
+    --accent-2: #ffd166;
+    --green: #4ade80;
+    --line: #1f2624;
+    --panel: #131918;
+    --panel-hover: #1a2120;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse at 15% 0%, rgba(255, 87, 34, 0.08), transparent 50%),
+      radial-gradient(ellipse at 85% 100%, rgba(255, 209, 102, 0.04), transparent 50%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  /* Grain texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Top bar */
+  .topbar {
+    border-bottom: 1px dashed var(--line);
+    padding: 20px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    color: var(--fg-dim);
+  }
+  .topbar .logo {
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+  }
+  .topbar .links a {
+    color: var(--fg-dim);
+    text-decoration: none;
+    margin-left: 24px;
+    transition: color 0.2s;
+  }
+  .topbar .links a:hover { color: var(--accent-2); }
+
+  /* Hero */
+  .hero {
+    padding: 100px 0 80px;
+    position: relative;
+  }
+  .hero .eyebrow {
+    color: var(--accent);
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero .eyebrow::before {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: clamp(3rem, 9vw, 7.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+    margin-bottom: 2rem;
+  }
+  .hero h1 .italic { font-style: italic; color: var(--accent); }
+  .hero h1 .green { color: var(--green); }
+  .hero .lead {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+    color: var(--fg);
+    max-width: 36ch;
+    line-height: 1.4;
+    margin-bottom: 3rem;
+  }
+  .hero .meta {
+    display: flex;
+    gap: 3rem;
+    color: var(--fg-dim);
+    font-size: 0.85rem;
+    flex-wrap: wrap;
+  }
+  .hero .meta strong {
+    color: var(--fg);
+    display: block;
+    margin-top: 4px;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  /* Section heading */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 80px 0 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-head h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    letter-spacing: -0.02em;
+  }
+  .section-head .count {
+    font-size: 0.8rem;
+    color: var(--fg-dim);
+    letter-spacing: 0.15em;
+  }
+
+  /* Sessions list */
+  .sessions {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 80px;
+  }
+  .session {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    gap: 32px;
+    align-items: center;
+    padding: 28px 24px;
+    background: var(--panel);
+    text-decoration: none;
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-bottom: none;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .session:last-of-type { border-bottom: 1px solid var(--line); }
+  .session:hover {
+    background: var(--panel-hover);
+    border-color: var(--accent);
+    transform: translateX(8px);
+  }
+  .session.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+  .session.disabled:hover {
+    background: var(--panel);
+    border-color: var(--line);
+    transform: none;
+  }
+  .session .num {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 2.5rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .session.disabled .num { color: var(--fg-dimmer); }
+  .session .info h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .session .info p {
+    color: var(--fg-dim);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .session .tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .session .tag {
+    font-size: 0.7rem;
+    color: var(--accent-2);
+    border: 1px solid var(--line);
+    padding: 3px 10px;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+  }
+  .session .arrow {
+    color: var(--fg-dim);
+    font-size: 1.5rem;
+    transition: transform 0.2s, color 0.2s;
+  }
+  .session:hover .arrow {
+    color: var(--accent);
+    transform: translateX(4px);
+  }
+  .session .status {
+    font-size: 0.7rem;
+    color: var(--fg-dimmer);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* About section */
+  .about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 80px;
+  }
+  .about .col h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+  .about p {
+    color: var(--fg);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 1.2rem;
+  }
+  .about p.dim { color: var(--fg-dim); }
+  .about ul { list-style: none; margin-top: 1rem; }
+  .about ul li {
+    padding: 8px 0 8px 24px;
+    position: relative;
+    color: var(--fg);
+    font-size: 0.95rem;
+  }
+  .about ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  /* Philosophy quote */
+  .philosophy {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    padding: 40px;
+    margin-bottom: 80px;
+    border-radius: 4px;
+  }
+  .philosophy .label {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+  .philosophy p {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: clamp(1.3rem, 2vw, 1.8rem);
+    line-height: 1.5;
+    color: var(--accent-2);
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px dashed var(--line);
+    padding: 40px 0 60px;
+    font-size: 0.85rem;
+    color: var(--fg-dim);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  footer a {
+    color: var(--fg-dim);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--fg-dimmer);
+  }
+  footer a:hover { color: var(--accent-2); border-color: var(--accent-2); }
+  footer .signature { font-family: 'Fraunces', serif; font-style: italic; }
+
+  /* Terminal cursor blink */
+  .cursor {
+    display: inline-block;
+    width: 0.6em;
+    height: 1em;
+    background: var(--accent);
+    vertical-align: text-bottom;
+    animation: blink 1s steps(2) infinite;
+    margin-left: 4px;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .container { padding: 0 24px; }
+    .hero { padding: 60px 0 40px; }
+    .hero .meta { gap: 1.5rem; }
+    .about { grid-template-columns: 1fr; gap: 40px; }
+    .session {
+      grid-template-columns: 50px 1fr;
+      gap: 20px;
+      padding: 20px 16px;
+    }
+    .session .num { font-size: 2rem; }
+    .session .arrow { display: none; }
+    .session .status {
+      grid-column: 1 / -1;
+      text-align: right;
+      margin-top: 4px;
+    }
+    .philosophy { padding: 28px 24px; }
+    .topbar .links a { margin-left: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="logo">CURSO // PROGRAMACIÓN</div>
+    <div class="links">
+      <a href="#sesiones">sesiones</a>
+      <a href="#sobre">sobre</a>
+      <a href="https://github.com/TU-USUARIO/clases-programacion" target="_blank">github →</a>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="eyebrow">Material del curso</div>
+    <h1>
+      Aprender a<br>
+      programar <span class="italic">como</span><br>
+      se programa <span class="green">de verdad</span><span class="cursor"></span>
+    </h1>
+    <p class="lead">
+      Git, terminal, sistemas operativos y Python — con proyectos reales
+      que se publican y se mantienen.
+    </p>
+    <div class="meta">
+      <div>
+        <span>Estudiante</span>
+        <strong>13 años</strong>
+      </div>
+      <div>
+        <span>Frecuencia</span>
+        <strong>1h / semana</strong>
+      </div>
+      <div>
+        <span>Formato</span>
+        <strong>Sprints + proyectos</strong>
+      </div>
+      <div>
+        <span>Inicio</span>
+        <strong>2026</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sessions -->
+  <div class="section-head" id="sesiones">
+    <h2>Sesiones</h2>
+    <div class="count">01 disponible · más en camino</div>
+  </div>
+
+  <div class="sessions">
+
+    <a href="./sesion1/" class="session">
+      <div class="num">01</div>
+      <div class="info">
+        <h3>Git y GitHub: por qué existen</h3>
+        <p>Historia de Linus, Git, el modelo mental de los commits, y publicar tu primer repo en GitHub. Tu sistema operativo, en internet.</p>
+        <div class="tags">
+          <span class="tag">git</span>
+          <span class="tag">github</span>
+          <span class="tag">historia</span>
+          <span class="tag">workflow</span>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+
+    <div class="session disabled">
+      <div class="num">02</div>
+      <div class="info">
+        <h3>La terminal: el verdadero panel de control</h3>
+        <p>Filosofía Unix, pipes, redirección, navegación. Por qué la terminal sobrevive 50+ años.</p>
+        <div class="tags">
+          <span class="tag">terminal</span>
+          <span class="tag">unix</span>
+          <span class="tag">shell</span>
+        </div>
+      </div>
+      <div class="status">próximamente</div>
+    </div>
+
+    <div class="session disabled">
+      <div class="num">03</div>
+      <div class="info">
+        <h3>Historia de los sistemas operativos</h3>
+        <p>De Multics a Linux. Por qué Unix ganó. La revolución del software libre.</p>
+        <div class="tags">
+          <span class="tag">historia</span>
+          <span class="tag">sistemas operativos</span>
+          <span class="tag">open source</span>
+        </div>
+      </div>
+      <div class="status">próximamente</div>
+    </div>
+
+    <div class="session disabled">
+      <div class="num">04</div>
+      <div class="info">
+        <h3>Git intermedio: ramas y pull requests</h3>
+        <p>Branching, code review, .gitignore, licencias. Organizar el repo del SO como un proyecto profesional.</p>
+        <div class="tags">
+          <span class="tag">git</span>
+          <span class="tag">branches</span>
+          <span class="tag">code review</span>
+        </div>
+      </div>
+      <div class="status">próximamente</div>
+    </div>
+
+    <div class="session disabled">
+      <div class="num">05</div>
+      <div class="info">
+        <h3>Sprint planning: el SO como proyecto</h3>
+        <p>Issues, milestones, project boards. Definir las primeras features del sistema operativo.</p>
+        <div class="tags">
+          <span class="tag">agile</span>
+          <span class="tag">planning</span>
+          <span class="tag">github projects</span>
+        </div>
+      </div>
+      <div class="status">próximamente</div>
+    </div>
+
+  </div>
+
+  <!-- Philosophy -->
+  <div class="philosophy">
+    <div class="label">Filosofía</div>
+    <p>
+      "El código se lee más que se escribe. Optimizá para que lo entienda
+      alguien más — incluido vos mismo en 6 meses."
+    </p>
+  </div>
+
+  <!-- About -->
+  <div class="section-head" id="sobre">
+    <h2>Sobre el curso</h2>
+    <div class="count">qué esperar</div>
+  </div>
+
+  <div class="about">
+    <div class="col">
+      <h3>Cómo funciona</h3>
+      <p>
+        Cada sesión es de una hora. Empezamos con un concepto, lo
+        practicamos en vivo, y termina con un desafío para casa que
+        deja un commit nuevo en algún repo.
+      </p>
+      <p class="dim">
+        El objetivo no es completar un temario — es construir un portafolio
+        público que muestre proyectos reales, mantenidos en el tiempo,
+        con buenas prácticas profesionales.
+      </p>
+      <ul>
+        <li>Pair programming en cada sesión</li>
+        <li>Code reviews reales en pull requests</li>
+        <li>Sprints con planificación e issues</li>
+        <li>Demos cada cierto tiempo</li>
+      </ul>
+    </div>
+
+    <div class="col">
+      <h3>Lo que se construye</h3>
+      <p>
+        El estudiante ya tiene un sistema operativo Unix con interfaz
+        gráfica funcionando. La primera misión es publicarlo en GitHub
+        y empezar a agregarle features en sprints semanales.
+      </p>
+      <p class="dim">
+        Después: scripts en Python que extiendan el SO, herramientas
+        de línea de comandos propias, y proyectos en áreas que le interesan
+        — seguridad informática, modding de videojuegos, y open source.
+      </p>
+      <ul>
+        <li>Sistema operativo público en GitHub</li>
+        <li>Releases con versionado</li>
+        <li>Sitio web personal de portafolio</li>
+        <li>Contribuciones a open source</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div>
+      <span class="signature">Hecho con Git, café y mucha terminal.</span>
+    </div>
+    <div>
+      Código y slides en
+      <a href="https://github.com/TU-USUARIO/clases-programacion" target="_blank">github</a>
+      · Licencia MIT
+    </div>
+  </footer>
+
+</div>
+
+</body>
+</html>

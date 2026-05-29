@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sesión 1 — Git & GitHub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e0d;
+    --bg-2: #0f1514;
+    --fg: #e8e6e1;
+    --fg-dim: #8a8780;
+    --accent: #ff5722;
+    --accent-2: #ffd166;
+    --green: #4ade80;
+    --blue: #4a9eff;
+    --line: #1f2624;
+    --panel: #131918;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'JetBrains Mono', monospace;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(255, 87, 34, 0.08), transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(255, 209, 102, 0.05), transparent 50%);
+    background-attachment: fixed;
+  }
+  .slide {
+    min-height: 100vh;
+    width: 100%;
+    padding: 60px 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-bottom: 1px dashed var(--line);
+    position: relative;
+    page-break-after: always;
+  }
+  .slide-num {
+    position: absolute;
+    top: 30px;
+    right: 40px;
+    font-size: 0.75rem;
+    color: var(--fg-dim);
+    letter-spacing: 0.15em;
+  }
+  .slide-tag {
+    position: absolute;
+    top: 30px;
+    left: 80px;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: clamp(2.5rem, 7vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+  h1 .accent { color: var(--accent); font-style: italic; }
+  h1 .green { color: var(--green); }
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.2rem;
+  }
+  h2 .accent { color: var(--accent); }
+  h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--fg-dim);
+    margin-bottom: 2rem;
+  }
+  p { font-size: 1.15rem; line-height: 1.6; max-width: 70ch; margin-bottom: 1rem; }
+  p.big { font-size: 1.5rem; line-height: 1.5; }
+  p.lead {
+    font-family: 'Fraunces', serif;
+    font-size: 1.7rem;
+    line-height: 1.4;
+    color: var(--fg);
+    max-width: 30ch;
+  }
+  .quote {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 1.6rem;
+    line-height: 1.4;
+    color: var(--accent-2);
+    border-left: 3px solid var(--accent);
+    padding-left: 1.5rem;
+    margin: 1.5rem 0;
+    max-width: 50ch;
+  }
+  .quote .author {
+    display: block;
+    font-style: normal;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--fg-dim);
+    margin-top: 0.8rem;
+  }
+  code, pre {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+  code { padding: 2px 8px; border-radius: 3px; font-size: 0.9em; color: var(--accent-2); }
+  pre {
+    padding: 1.5rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 1.2rem 0;
+    color: var(--fg);
+  }
+  pre code { background: none; border: none; padding: 0; color: inherit; }
+  pre .cmd { color: var(--green); }
+  pre .cmt { color: var(--fg-dim); font-style: italic; }
+  pre .str { color: var(--accent-2); }
+  pre .kw { color: var(--accent); }
+  ul { list-style: none; margin: 1rem 0; }
+  ul li {
+    padding: 0.5rem 0 0.5rem 2rem;
+    position: relative;
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+  ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: bold;
+  }
+  ol { counter-reset: step; list-style: none; margin: 1.5rem 0; }
+  ol li {
+    counter-increment: step;
+    padding: 0.6rem 0 0.6rem 3.5rem;
+    position: relative;
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+  ol li::before {
+    content: counter(step, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0.6rem;
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 1.5rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 1.5rem;
+    border-radius: 6px;
+  }
+  .card h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .event {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 2rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--line);
+    padding-bottom: 1rem;
+    padding-top: 0.5rem;
+  }
+  .event .year {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 1.6rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .event .desc { font-size: 1.05rem; line-height: 1.5; }
+  .terminal-mock {
+    background: #000;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 2rem 0;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .terminal-mock .bar {
+    background: #1a1a1a;
+    padding: 8px 12px;
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+  }
+  .terminal-mock .bar .dots { display: flex; gap: 6px; }
+  .terminal-mock .bar .dots span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #444;
+  }
+  .terminal-mock .bar .dots span:nth-child(1) { background: #ff5f57; }
+  .terminal-mock .bar .dots span:nth-child(2) { background: #febc2e; }
+  .terminal-mock .bar .dots span:nth-child(3) { background: #28c840; }
+  .terminal-mock .bar .label {
+    margin-left: auto;
+    margin-right: 12px;
+    font-size: 0.75rem;
+    color: var(--fg-dim);
+  }
+  .terminal-mock pre {
+    background: #000;
+    border: none;
+    margin: 0;
+    border-radius: 0;
+  }
+  /* VS Code mock window */
+  .vscode-mock {
+    background: #1e1e1e;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 2rem 0;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    font-size: 0.85rem;
+  }
+  .vscode-mock .titlebar {
+    background: #323233;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #cccccc;
+  }
+  .vscode-mock .titlebar .dots { display: flex; gap: 6px; }
+  .vscode-mock .titlebar .dots span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .vscode-mock .titlebar .dots span:nth-child(1) { background: #ff5f57; }
+  .vscode-mock .titlebar .dots span:nth-child(2) { background: #febc2e; }
+  .vscode-mock .titlebar .dots span:nth-child(3) { background: #28c840; }
+  .vscode-mock .body {
+    display: grid;
+    grid-template-columns: 50px 200px 1fr;
+    min-height: 250px;
+  }
+  .vscode-mock .activitybar {
+    background: #333333;
+    padding: 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+    border-right: 1px solid #252526;
+  }
+  .vscode-mock .activitybar .icon {
+    width: 24px;
+    height: 24px;
+    color: #858585;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .vscode-mock .activitybar .icon.active { color: #fff; border-left: 2px solid #fff; padding-left: 4px; margin-left: -6px; }
+  .vscode-mock .activitybar .badge {
+    background: #4a9eff;
+    color: white;
+    font-size: 0.65rem;
+    border-radius: 8px;
+    padding: 1px 5px;
+    position: absolute;
+    margin-top: -8px;
+    margin-left: 12px;
+  }
+  .vscode-mock .sidebar {
+    background: #252526;
+    padding: 12px;
+    color: #cccccc;
+    border-right: 1px solid #1e1e1e;
+  }
+  .vscode-mock .sidebar h5 {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: #858585;
+    margin-bottom: 8px;
+    letter-spacing: 0.1em;
+  }
+  .vscode-mock .sidebar .file {
+    padding: 3px 0;
+    color: #cccccc;
+    font-size: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+  }
+  .vscode-mock .sidebar .file.modified { color: #e2c08d; }
+  .vscode-mock .sidebar .file.added { color: #81b88b; }
+  .vscode-mock .sidebar .file .indicator { font-weight: bold; }
+  .vscode-mock .editor {
+    background: #1e1e1e;
+    padding: 16px;
+    color: #d4d4d4;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  .vscode-mock .editor .line { display: flex; gap: 16px; }
+  .vscode-mock .editor .num { color: #858585; min-width: 20px; text-align: right; }
+  .vscode-mock .editor .hd { color: #569cd6; }
+  .vscode-mock .editor .str { color: #ce9178; }
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 3px;
+    margin-right: 0.5rem;
+  }
+  .badge.green { background: var(--green); }
+  .badge.outline {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+  }
+  .footer-note {
+    position: absolute;
+    bottom: 30px;
+    left: 80px;
+    right: 80px;
+    font-size: 0.8rem;
+    color: var(--fg-dim);
+    border-top: 1px dashed var(--line);
+    padding-top: 0.8rem;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+  .checklist li {
+    padding: 0.6rem 0 0.6rem 2.5rem;
+  }
+  .checklist li::before {
+    content: '☐';
+    color: var(--green);
+    font-size: 1.3rem;
+    top: 0.4rem;
+  }
+  .tip {
+    background: rgba(74, 158, 255, 0.08);
+    border-left: 3px solid var(--blue);
+    padding: 16px 20px;
+    margin: 1.5rem 0;
+    border-radius: 0 4px 4px 0;
+    font-size: 1rem;
+  }
+  .tip strong { color: var(--blue); }
+  @media print {
+    .slide { page-break-after: always; min-height: 100vh; }
+    body { background: white; color: black; }
+  }
+  @media (max-width: 768px) {
+    .slide { padding: 40px 30px; }
+    .slide-tag { left: 30px; }
+    .grid, .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: PORTADA -->
+<section class="slide">
+  <div class="slide-tag">SESIÓN 01 / 60 MIN</div>
+  <div class="slide-num">01 — INTRO</div>
+  <h1>git, github<br>y por qué <span class="accent">existen</span>.</h1>
+  <p class="big" style="color: var(--fg-dim); margin-top: 1rem;">
+    La herramienta más importante de un ingeniero<br>de software. No exagero.
+  </p>
+  <div class="footer-note">
+    Hoy vas a transformar tu perfil de GitHub y contribuir a un proyecto real →
+  </div>
+</section>
+
+<!-- SLIDE 2: AGENDA -->
+<section class="slide">
+  <div class="slide-tag">AGENDA</div>
+  <div class="slide-num">02</div>
+  <h2>Qué vamos a hacer hoy</h2>
+  <ol>
+    <li><strong>El problema</strong> — por qué Git tuvo que existir <span style="color: var(--fg-dim); font-size: 0.9rem;">(5 min)</span></li>
+    <li><strong>Linus, Linux y Git</strong> — la historia que conecta todo <span style="color: var(--fg-dim); font-size: 0.9rem;">(8 min)</span></li>
+    <li><strong>Cómo piensa Git</strong> — el modelo mental <span style="color: var(--fg-dim); font-size: 0.9rem;">(7 min)</span></li>
+    <li><strong>Práctica A</strong>: crear tu Profile README <span style="color: var(--fg-dim); font-size: 0.9rem;">(20 min)</span></li>
+    <li><strong>Práctica B</strong>: contribuir al repo del curso <span style="color: var(--fg-dim); font-size: 0.9rem;">(15 min)</span></li>
+    <li><strong>Desafío para casa</strong> <span style="color: var(--fg-dim); font-size: 0.9rem;">(5 min)</span></li>
+  </ol>
+</section>
+
+<!-- SLIDE 3: EL PROBLEMA -->
+<section class="slide">
+  <div class="slide-tag">01 / EL PROBLEMA</div>
+  <div class="slide-num">03</div>
+  <h2>Imaginate esto.</h2>
+  <p class="big">
+    Estás programando algo. Hoy modificaste 15 archivos. Funcionaba.
+  </p>
+  <p class="big" style="margin-top: 1.5rem;">
+    Ayer también funcionaba, pero <span style="color: var(--accent);">diferente</span>.
+  </p>
+  <p class="big" style="margin-top: 1.5rem;">
+    Hace una semana <span style="color: var(--accent-2);">funcionaba mejor</span>, pero<br>no te acordás qué cambiaste.
+  </p>
+  <p class="big" style="margin-top: 2rem; color: var(--green);">
+    ¿Cómo volvés a esa versión?
+  </p>
+</section>
+
+<!-- SLIDE 4: LA SOLUCIÓN ANTIGUA -->
+<section class="slide">
+  <div class="slide-tag">01 / EL PROBLEMA</div>
+  <div class="slide-num">04</div>
+  <h2>La solución <span class="accent">vieja</span>:</h2>
+  <pre><code>mi-proyecto/
+mi-proyecto-copia/
+mi-proyecto-copia-2/
+mi-proyecto-copia-FINAL/
+<span class="kw">mi-proyecto-copia-FINAL-2/</span>
+<span class="kw">mi-proyecto-copia-FINAL-DEFINITIVO/</span>
+<span class="kw">mi-proyecto-este-si-funciona/</span>
+<span class="kw">mi-proyecto-este-tampoco/</span></code></pre>
+  <p class="big" style="color: var(--fg-dim); margin-top: 2rem;">
+    ¿Te suena? A todos nos pasó.
+  </p>
+  <p class="big" style="margin-top: 1rem;">
+    Esto no escala. Y si trabajás con <span class="accent">otra persona</span>, es el caos.
+  </p>
+</section>
+
+<!-- SLIDE 5: LA HISTORIA -->
+<section class="slide">
+  <div class="slide-tag">02 / HISTORIA</div>
+  <div class="slide-num">05</div>
+  <h2>2005.<br><span class="accent">Linus Torvalds</span> tiene un problema.</h2>
+  <div class="two-col" style="margin-top: 2rem;">
+    <div>
+      <p>Linux ya tiene 14 años. Cientos de programadores le mandan parches todos los días.</p>
+      <p>Usan una herramienta privada llamada <strong>BitKeeper</strong>. De repente, la empresa dueña les corta el acceso gratis.</p>
+      <p style="color: var(--accent-2); font-weight: 700; font-size: 1.3rem; margin-top: 1.5rem;">
+        Linus se enoja.
+      </p>
+    </div>
+    <div>
+      <div class="quote">
+        "Bueno, voy a hacer uno mejor en una semana."
+        <span class="author">— Linus Torvalds, básicamente</span>
+      </div>
+      <p style="font-size: 1rem;">Se encierra. Diez días después: <strong style="color: var(--accent);">Git</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6: TIMELINE -->
+<section class="slide">
+  <div class="slide-tag">02 / HISTORIA</div>
+  <div class="slide-num">06</div>
+  <h2>Una línea de tiempo<br>que vas a querer recordar.</h2>
+  <div class="timeline">
+    <div class="event">
+      <div class="year">1969</div>
+      <div class="desc">Ken Thompson escribe Unix en una PDP-7 que nadie usaba. Dennis Ritchie inventa C para escribirlo.</div>
+    </div>
+    <div class="event">
+      <div class="year">1991</div>
+      <div class="desc">Linus Torvalds, 21 años, postea: <em>"Hago un SO (gratis), solo es un hobby"</em>. Nace Linux.</div>
+    </div>
+    <div class="event">
+      <div class="year">2005</div>
+      <div class="desc"><strong style="color: var(--accent);">Linus crea Git</strong> en 10 días para gestionar el código de Linux.</div>
+    </div>
+    <div class="event">
+      <div class="year">2008</div>
+      <div class="desc">Sale <strong>GitHub</strong>: una página web que aloja repos de Git. Cambia el software para siempre.</div>
+    </div>
+    <div class="event">
+      <div class="year">HOY</div>
+      <div class="desc">Casi todo el código del mundo vive en Git. Linux, Python, tu navegador, los servidores de Minecraft, todo.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7: GIT VS GITHUB -->
+<section class="slide">
+  <div class="slide-tag">03 / CONCEPTO</div>
+  <div class="slide-num">07</div>
+  <h2>Git <span style="color: var(--fg-dim);">≠</span> GitHub</h2>
+  <p class="big" style="margin-bottom: 2rem;">Mucha gente los confunde. Vos no.</p>
+  <div class="grid">
+    <div class="card">
+      <h4>Git</h4>
+      <p style="font-size: 1.05rem;"><strong>El programa</strong> que corre en tu compu. Sirve para guardar versiones de archivos.</p>
+      <p style="color: var(--fg-dim); font-size: 0.95rem; margin-top: 1rem;">Es como el <em>guardar partida</em> de un videojuego, pero infinitamente potente.</p>
+      <p style="margin-top: 1rem;"><span class="badge outline">LOCAL</span></p>
+    </div>
+    <div class="card">
+      <h4>GitHub</h4>
+      <p style="font-size: 1.05rem;"><strong>Una página web</strong> que aloja repositorios de Git para que los compartas con el mundo.</p>
+      <p style="color: var(--fg-dim); font-size: 0.95rem; margin-top: 1rem;">Es como YouTube, pero para código en vez de videos.</p>
+      <p style="margin-top: 1rem;"><span class="badge">NUBE</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 8: MODELO MENTAL -->
+<section class="slide">
+  <div class="slide-tag">03 / CONCEPTO</div>
+  <div class="slide-num">08</div>
+  <h2>Cómo piensa Git</h2>
+  <p class="big">
+    Git toma <span style="color: var(--accent);">fotos</span> de tus archivos.
+  </p>
+  <p class="big" style="margin-top: 1rem;">
+    Cada foto se llama <code style="font-size: 1.4rem;">commit</code>.
+  </p>
+  <p class="big" style="margin-top: 1rem;">
+    Y vos podés volver a cualquier foto.<br>Cuando quieras.
+  </p>
+  <div style="margin-top: 3rem; font-family: monospace; font-size: 1.1rem; color: var(--fg-dim);">
+    <span style="color: var(--green);">●</span> commit a3f7b ─ <span style="color: var(--accent-2);">"Agregar sección de proyectos"</span><br>
+    <span style="color: var(--green);">│</span><br>
+    <span style="color: var(--green);">●</span> commit b8e1c ─ <span style="color: var(--accent-2);">"Mejorar el saludo del README"</span><br>
+    <span style="color: var(--green);">│</span><br>
+    <span style="color: var(--green);">●</span> commit c2d4a ─ <span style="color: var(--accent-2);">"Initial commit"</span>
+  </div>
+</section>
+
+<!-- SLIDE 9: LOS 3 ESTADOS -->
+<section class="slide">
+  <div class="slide-tag">03 / CONCEPTO</div>
+  <div class="slide-num">09</div>
+  <h2>Los tres estados de un archivo</h2>
+  <p class="big" style="color: var(--fg-dim);">Memorizá esto. Es el 80% de Git.</p>
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-top: 2.5rem;">
+    <div class="card">
+      <h4 style="color: var(--accent);">1. Working Directory</h4>
+      <p style="font-size: 1rem;">Donde editás tus archivos normalmente.</p>
+      <p style="color: var(--fg-dim); font-size: 0.9rem; margin-top: 0.5rem;">"Lo que estás tocando ahora."</p>
+    </div>
+    <div class="card">
+      <h4 style="color: var(--accent-2);">2. Staging Area</h4>
+      <p style="font-size: 1rem;">Donde marcás qué cambios querés guardar.</p>
+      <p style="color: var(--fg-dim); font-size: 0.9rem; margin-top: 0.5rem;">"Lo que va a entrar en la próxima foto."</p>
+    </div>
+    <div class="card">
+      <h4 style="color: var(--green);">3. Repository</h4>
+      <p style="font-size: 1rem;">Donde viven todas las fotos guardadas.</p>
+      <p style="color: var(--fg-dim); font-size: 0.9rem; margin-top: 0.5rem;">"El historial completo."</p>
+    </div>
+  </div>
+  <pre style="margin-top: 2rem;"><code><span class="cmd">git add</span> <span class="cmt"># mover de Working → Staging</span>
+<span class="cmd">git commit</span> <span class="cmt"># mover de Staging → Repository (toma la foto)</span>
+<span class="cmd">git push</span> <span class="cmt"># subir el Repository local a GitHub</span></code></pre>
+</section>
+
+<!-- SLIDE 10: PRÁCTICA -->
+<section class="slide">
+  <div class="slide-tag">04 / PRÁCTICA</div>
+  <div class="slide-num">10</div>
+  <h1>Vamos a la <span class="accent">terminal</span>.</h1>
+  <p class="big" style="margin-top: 2rem;">
+    Abrí VS Code. Después, abrí la terminal integrada con:
+  </p>
+  <pre style="margin-top: 1rem;"><code><span class="kw">Ctrl + ` </span> <span class="cmt"># (la tecla del acento grave, abajo del Esc)</span></code></pre>
+  <div class="tip" style="margin-top: 2rem;">
+    <strong>💡 Por qué la terminal integrada:</strong> trabajás con código y comandos en la misma ventana.
+    Y VS Code te va a <em>mostrar visualmente</em> lo que Git está haciendo,
+    en tiempo real, sobre tus archivos. Vas a ver la magia.
+  </div>
+  <p style="color: var(--fg-dim); margin-top: 1.5rem;">
+    Si algo falla, no avances. Levantá la mano.
+  </p>
+</section>
+
+<!-- SLIDE 11: EJERCICIO 1 -->
+<section class="slide">
+  <div class="slide-tag">EJERCICIO 1 / SETUP</div>
+  <div class="slide-num">11</div>
+  <h2>Decirle a Git quién sos</h2>
+  <p>Solo hay que hacerlo <strong>una vez en la vida</strong> por computadora.</p>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL — VS Code</div></div>
+    <pre><code><span class="cmt"># Tu nombre (puede ser tu nombre real o tu handle)</span>
+<span class="cmd">git config --global user.name</span> <span class="str">"Tu Nombre"</span>
+
+<span class="cmt"># Tu email (el MISMO que vas a usar en GitHub)</span>
+<span class="cmd">git config --global user.email</span> <span class="str">"tu@email.com"</span>
+
+<span class="cmt"># Que la rama principal se llame "main" (estándar moderno)</span>
+<span class="cmd">git config --global init.defaultBranch</span> main
+
+<span class="cmt"># Verificar que quedó bien</span>
+<span class="cmd">git config --list</span></code></pre>
+  </div>
+  <p style="color: var(--fg-dim); margin-top: 1rem; font-size: 1rem;">
+    💡 <strong>--global</strong> significa "para todos mis proyectos". Sin eso, sería solo para este.
+  </p>
+</section>
+
+<!-- SLIDE 12: PROFILE README CONCEPTO -->
+<section class="slide">
+  <div class="slide-tag">EJERCICIO 2 / EL EASTER EGG</div>
+  <div class="slide-num">12</div>
+  <h2>El <span class="accent">easter egg</span> de GitHub</h2>
+  <p class="big">
+    Si creás un repo con el <strong>mismo nombre que tu usuario</strong>,
+    su README aparece <span style="color: var(--accent-2);">como banner</span> en tu perfil.
+  </p>
+  <div style="margin-top: 2rem; padding: 1.5rem; background: var(--panel); border: 1px dashed var(--accent); border-radius: 6px;">
+    <p style="font-family: monospace; color: var(--fg-dim); font-size: 1rem;">
+      Si tu usuario es <code>brian-2013</code>, creás el repo:
+    </p>
+    <p style="font-family: monospace; color: var(--green); font-size: 1.4rem; margin-top: 0.5rem;">
+      github.com/brian-2013/<strong>brian-2013</strong>
+    </p>
+  </div>
+  <p class="big" style="margin-top: 2rem;">
+    Lo vamos a usar para que <span class="accent">tu perfil deje de estar vacío</span><br>
+    y muestre quién sos.
+  </p>
+</section>
+
+<!-- SLIDE 13: CREAR REPO EN GITHUB -->
+<section class="slide">
+  <div class="slide-tag">EJERCICIO 2 / CREAR REPO</div>
+  <div class="slide-num">13</div>
+  <h2>Paso 1: crear el repo en GitHub</h2>
+  <ol>
+    <li>Andá a <code>github.com</code> (logueado)</li>
+    <li>Click en el <strong>+</strong> arriba a la derecha → <strong>New repository</strong></li>
+    <li><strong>Repository name:</strong> exactamente tu usuario (ej: <code>brian-2013</code>)</li>
+    <li>GitHub va a mostrar un cartelito: <em>"You found a secret!"</em> 🎉</li>
+    <li>Description: <span style="color: var(--fg-dim);">"Mi perfil"</span> (o lo que quieras)</li>
+    <li>Marcar <strong>Public</strong></li>
+    <li>Marcar <strong>"Add a README file"</strong> ✅</li>
+    <li><strong>Create repository</strong></li>
+  </ol>
+  <div class="tip" style="margin-top: 1rem;">
+    <strong>👀 Notá:</strong> esta vez sí marcamos "Add a README" para tener algo desde el principio.
+    Después lo bajamos a la compu para editarlo.
+  </div>
+</section>
+
+<!-- SLIDE 14: GIT CLONE -->
+<section class="slide">
+  <div class="slide-tag">EJERCICIO 2 / CLONE</div>
+  <div class="slide-num">14</div>
+  <h2>Paso 2: bajar el repo a tu compu</h2>
+  <p>El comando <code>git clone</code> descarga un repo completo. Es <em>"git, dame una copia local"</em>.</p>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL — VS Code</div></div>
+    <pre><code><span class="cmt"># Ir a donde guardás tus proyectos</span>
+<span class="cmd">cd</span> ~/Documentos/proyectos    <span class="cmt"># o donde te quede cómodo</span>
+
+<span class="cmt"># Clonar tu repo (cambiar TU-USUARIO)</span>
+<span class="cmd">git clone</span> https://github.com/TU-USUARIO/TU-USUARIO.git
+
+<span class="cmt"># Entrar a la carpeta clonada</span>
+<span class="cmd">cd</span> TU-USUARIO
+
+<span class="cmt"># Abrir esta carpeta en VS Code</span>
+<span class="cmd">code .</span>     <span class="cmt"># el punto = "la carpeta actual"</span></code></pre>
+  </div>
+  <p class="big" style="margin-top: 1.5rem;">
+    Acabás de bajar un repo de internet a tu disco.
+  </p>
+  <p style="color: var(--fg-dim);">VS Code se abre con la carpeta ya cargada como workspace.</p>
+</section>
+
+<!-- SLIDE 15: EDITAR EN VS CODE -->
+<section class="slide">
+  <div class="slide-tag">EJERCICIO 2 / EDITAR</div>
+  <div class="slide-num">15</div>
+  <h2>Paso 3: editar tu README</h2>
+  <p>En el panel <strong>Explorer</strong> de VS Code (lateral izquierdo), click en <code>README.md</code>.</p>
+  <p>Escribí algo así (poné lo que VOS quieras):</p>
+  <pre><code><span class="kw"># Hola, soy [Tu Nombre] 👋</span>
+
+Tengo 13 años y estoy aprendiendo programación.
+
+<span class="kw">## Lo que me gusta</span>
+
+- 🐧 Los sistemas operativos (estoy haciendo el mío)
+- 🔒 Seguridad informática
+- 🎮 Minecraft, Geometry Dash, Roblox
+- 🎾 Jugar tennis
+
+<span class="kw">## Lo que estoy aprendiendo</span>
+
+- Python
+- Git y GitHub
+- Cómo funciona Unix por dentro
+
+<span class="kw">## Proyectos</span>
+
+🚧 Próximamente: mi sistema operativo
+</code></pre>
+  <p style="color: var(--fg-dim); margin-top: 1rem; font-size: 1rem;">
+    Guardá con <code>Ctrl + S</code>. Sin guardar, Git no ve nada.
+  </p>
+</section>
+
+<!-- SLIDE 16: VS CODE TE MUESTRA -->
+<section class="slide">
+  <div class="slide-tag">EJERCICIO 2 / VER CAMBIOS</div>
+  <div class="slide-num">16</div>
+  <h2>VS Code te muestra lo que cambió</h2>
+  <p>Mirá el explorer de archivos. <code>README.md</code> ahora aparece con una <strong style="color: #e2c08d;">"M"</strong> amarilla — "Modified".</p>
+  <div class="vscode-mock">
+    <div class="titlebar">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <span style="margin-left: 12px;">brian-2013 — VS Code</span>
+    </div>
+    <div class="body">
+      <div class="activitybar">
+        <div class="icon">📁</div>
+        <div class="icon active">⎇<span class="badge">1</span></div>
+        <div class="icon">🔍</div>
+      </div>
+      <div class="sidebar">
+        <h5>Source Control</h5>
+        <p style="color: #858585; font-size: 0.75rem; margin-bottom: 8px;">Changes (1)</p>
+        <div class="file modified">
+          <span>📄 README.md</span>
+          <span class="indicator">M</span>
+        </div>
+      </div>
+      <div class="editor">
+        <div class="line"><span class="num">1</span><span class="hd"># Hola, soy Brian 👋</span></div>
+        <div class="line"><span class="num">2</span><span></span></div>
+        <div class="line"><span class="num">3</span><span>Tengo 13 años y estoy aprendiendo...</span></div>
+        <div class="line"><span class="num">4</span><span></span></div>
+        <div class="line"><span class="num">5</span><span class="hd">## Lo que me gusta</span></div>
+        <div class="line"><span class="num">6</span><span></span></div>
+        <div class="line"><span class="num">7</span><span>- 🐧 Los sistemas operativos</span></div>
+      </div>
+    </div>
+  </div>
+  <p style="color: var(--fg-dim); margin-top: 1rem; font-size: 1rem;">
+    En la barra lateral izquierda, el icono de Source Control (⎇) muestra un <strong>1</strong>:
+    Git detectó 1 archivo cambiado.
+  </p>
+</section>
+
+<!-- SLIDE 17: ADD COMMIT PUSH -->
+<section class="slide">
+  <div class="slide-tag">EJERCICIO 2 / GUARDAR Y SUBIR</div>
+  <div class="slide-num">17</div>
+  <h2>Paso 4: el ciclo mágico</h2>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL — VS Code</div></div>
+    <pre><code><span class="cmt"># Ver qué cambió (lo va a marcar en rojo si no está stageado)</span>
+<span class="cmd">git status</span>
+
+<span class="cmt"># Ver exactamente las líneas que cambiaron</span>
+<span class="cmd">git diff</span>
+
+<span class="cmt"># Mover el cambio al staging area</span>
+<span class="cmd">git add</span> README.md
+
+<span class="cmt"># Tomar la foto</span>
+<span class="cmd">git commit -m</span> <span class="str">"feat: agregar info personal al perfil"</span>
+
+<span class="cmt"># Subir a GitHub</span>
+<span class="cmd">git push</span></code></pre>
+  </div>
+  <div class="tip">
+    <strong>👀 Mientras escribís los comandos:</strong> mirá el panel Source Control.
+    El "1" desaparece cuando commiteás. Es Git diciéndote: "ya guardé".
+  </div>
+</section>
+
+<!-- SLIDE 18: EL MOMENTO MAGICO -->
+<section class="slide">
+  <div class="slide-tag">RECOMPENSA</div>
+  <div class="slide-num">18</div>
+  <h1>Andá a tu <span class="green">perfil</span> de GitHub.</h1>
+  <p class="big" style="margin-top: 2rem;">
+    <code style="font-size: 1.3rem;">github.com/TU-USUARIO</code>
+  </p>
+  <p class="big" style="margin-top: 2rem;">
+    Tu README aparece <span class="accent">como banner</span>.<br>
+    Cualquiera que entre a tu perfil lo ve.
+  </p>
+  <p class="big" style="margin-top: 2rem; color: var(--accent-2);">
+    Sacale una captura. Es la primera vez<br>que tu código vive en internet.
+  </p>
+  <p style="color: var(--fg-dim); margin-top: 2rem;">
+    Mandámela. Vale.
+  </p>
+</section>
+
+<!-- SLIDE 19: COMMITS BUENOS -->
+<section class="slide">
+  <div class="slide-tag">PAUSA / BUENAS PRÁCTICAS</div>
+  <div class="slide-num">19</div>
+  <h2>Cómo escribir un commit que <span class="accent">no dé vergüenza</span></h2>
+  <div class="two-col">
+    <div>
+      <h4 style="color: #ff6b6b; font-family: monospace; text-transform: uppercase; margin-bottom: 1rem;">❌ Mal</h4>
+      <pre><code>"cambios"
+"asdf"
+"arreglos varios"
+"funciona"
+"x"
+"final"
+"FINAL DEFINITIVO"</code></pre>
+    </div>
+    <div>
+      <h4 style="color: var(--green); font-family: monospace; text-transform: uppercase; margin-bottom: 1rem;">✅ Bien</h4>
+      <pre><code>"feat: agregar lista de intereses al README"
+"fix: corregir typo en el saludo"
+"docs: ampliar sección de proyectos"
+"style: mejorar formato con emojis"</code></pre>
+    </div>
+  </div>
+  <p class="big" style="margin-top: 2rem;">
+    Un buen commit completa esta frase:<br>
+    <em style="color: var(--accent-2);">"Si aplico este commit, va a..."</em>
+  </p>
+</section>
+
+<!-- SLIDE 20: PRÁCTICA B INTRO -->
+<section class="slide">
+  <div class="slide-tag">05 / PRÁCTICA COLABORATIVA</div>
+  <div class="slide-num">20</div>
+  <h1>Ahora viene lo <span class="accent">interesante</span>.</h1>
+  <p class="big" style="margin-top: 2rem;">
+    Acabás de trabajar en <strong>tu propio</strong> repo.<br>
+    Pero el verdadero superpoder de Git es<br>
+    trabajar <span class="green">con otra gente</span>.
+  </p>
+  <p class="big" style="margin-top: 2rem;">
+    Te agregué como colaborador<br>
+    al repo de este curso.
+  </p>
+  <p style="color: var(--fg-dim); margin-top: 2rem;">
+    Aceptá la invitación en tu email o en GitHub → Settings → Notifications.
+  </p>
+</section>
+
+<!-- SLIDE 21: EJERCICIO COLABORATIVO -->
+<section class="slide">
+  <div class="slide-tag">EJERCICIO 3 / COLABORAR</div>
+  <div class="slide-num">21</div>
+  <h2>Tu primera contribución a un repo ajeno</h2>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL — VS Code</div></div>
+    <pre><code><span class="cmt"># Volver a la carpeta de proyectos</span>
+<span class="cmd">cd</span> ~/Documentos/proyectos
+
+<span class="cmt"># Clonar el repo del curso</span>
+<span class="cmd">git clone</span> https://github.com/PROFE/clases-programacion.git
+<span class="cmd">cd</span> clases-programacion
+
+<span class="cmt"># Abrirlo en VS Code</span>
+<span class="cmd">code .</span></code></pre>
+  </div>
+  <p style="margin-top: 1rem;">En VS Code, abrí el archivo <code>ESTUDIANTES.md</code> y agregá tu línea siguiendo el formato que ya está.</p>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL — después de editar</div></div>
+    <pre><code><span class="cmd">git status</span>                                  <span class="cmt"># ver qué cambió</span>
+<span class="cmd">git add</span> ESTUDIANTES.md
+<span class="cmd">git commit -m</span> <span class="str">"docs: agregar [tu nombre] a estudiantes"</span>
+<span class="cmd">git push</span></code></pre>
+  </div>
+</section>
+
+<!-- SLIDE 22: REFLEXION COLABORATIVO -->
+<section class="slide">
+  <div class="slide-tag">REFLEXIÓN</div>
+  <div class="slide-num">22</div>
+  <h2>Lo que <span class="accent">acaba de pasar</span></h2>
+  <ul style="margin-top: 2rem;">
+    <li>Tu código está ahora en un repo que <strong>no es tuyo</strong></li>
+    <li>El profe ve tu commit con tu nombre en el historial</li>
+    <li>Cualquier persona en el mundo puede ver que <strong>vos</strong> editaste ese archivo</li>
+    <li>Esto es <span style="color: var(--accent-2);">colaboración asincrónica</span> — lo que mueve Linux, Python y todo el open source</li>
+  </ul>
+  <p class="big" style="margin-top: 2rem;">
+    Ahora multiplicá esto por <strong style="color: var(--accent);">miles de personas</strong><br>
+    en el repo de Linux. Eso es Git.
+  </p>
+  <div class="tip">
+    <strong>⚠️ Una nota:</strong> hoy pusheaste directo a <code>main</code>. Eso no es lo normal en proyectos serios —
+    ahí se usan <em>branches</em> y <em>pull requests</em>. Pero eso lo vemos en la sesión 4.
+    Hoy queríamos sentir el flujo completo.
+  </div>
+</section>
+
+<!-- SLIDE 23: CHEATSHEET -->
+<section class="slide">
+  <div class="slide-tag">REFERENCIA / CHEATSHEET</div>
+  <div class="slide-num">23</div>
+  <h2>Los 10 comandos que <span class="accent">vas a usar siempre</span></h2>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; font-family: monospace; font-size: 1rem;">
+    <div><code style="font-size: 1rem;">git status</code> <span style="color: var(--fg-dim);">— ¿qué hay?</span></div>
+    <div><code style="font-size: 1rem;">git clone &lt;url&gt;</code> <span style="color: var(--fg-dim);">— bajar repo</span></div>
+    <div><code style="font-size: 1rem;">git add &lt;archivo&gt;</code> <span style="color: var(--fg-dim);">— preparar</span></div>
+    <div><code style="font-size: 1rem;">git add .</code> <span style="color: var(--fg-dim);">— preparar todo</span></div>
+    <div><code style="font-size: 1rem;">git commit -m "..."</code> <span style="color: var(--fg-dim);">— foto</span></div>
+    <div><code style="font-size: 1rem;">git push</code> <span style="color: var(--fg-dim);">— subir</span></div>
+    <div><code style="font-size: 1rem;">git pull</code> <span style="color: var(--fg-dim);">— bajar cambios</span></div>
+    <div><code style="font-size: 1rem;">git log</code> <span style="color: var(--fg-dim);">— historial</span></div>
+    <div><code style="font-size: 1rem;">git diff</code> <span style="color: var(--fg-dim);">— qué cambió</span></div>
+    <div><code style="font-size: 1rem;">git log --oneline</code> <span style="color: var(--fg-dim);">— resumen</span></div>
+  </div>
+  <p class="big" style="margin-top: 2.5rem;">
+    Si te trabás, <code style="font-size: 1.1rem;">git status</code> casi siempre te dice qué hacer.
+  </p>
+</section>
+
+<!-- SLIDE 24: DESAFÍO -->
+<section class="slide">
+  <div class="slide-tag">DESAFÍO / PARA CASA</div>
+  <div class="slide-num">24</div>
+  <h1>Tu misión<br>esta <span class="accent">semana</span>.</h1>
+  <ul class="checklist" style="margin-top: 2rem;">
+    <li>Hacer mínimo <strong>3 commits nuevos</strong> en tu Profile README mejorándolo</li>
+    <li>Agregar al menos una <strong>imagen o GIF</strong> (puede ser un meme, tu logo, lo que sea)</li>
+    <li>Investigar qué son los <strong>"badges"</strong> de shields.io y agregar 2 o 3</li>
+    <li>Buscar 3 perfiles de GitHub que te gusten y <strong>anotar qué tienen</strong> que querés copiar</li>
+    <li>Mandarme link a tu perfil cuando esté listo</li>
+  </ul>
+  <p class="big" style="margin-top: 2rem; color: var(--accent-2);">
+    Bonus: hacer un commit por día. Aunque sea chico.
+  </p>
+  <p style="color: var(--fg-dim); margin-top: 1rem; font-size: 1rem;">
+    GitHub tiene un calendario que se pone verde cuando comiteás. Es adictivo.
+  </p>
+</section>
+
+<!-- SLIDE 25: CIERRE -->
+<section class="slide">
+  <div class="slide-tag">CIERRE</div>
+  <div class="slide-num">25 / 25</div>
+  <h1>Hoy hiciste algo<br>que <span class="green">no se borra</span>.</h1>
+  <p class="big" style="margin-top: 2rem;">
+    Tu perfil está vivo. Bajo tu nombre.<br>
+    Con el mismo sistema que usa Linux,<br>
+    el kernel que mueve casi todo el internet.
+  </p>
+  <p class="big" style="margin-top: 2rem;">
+    Y contribuiste a un repo ajeno. Tu primera<br>
+    colaboración asincrónica, como hace<br>
+    un ingeniero de software de verdad.
+  </p>
+  <p class="big" style="margin-top: 2rem; color: var(--accent);">
+    La próxima sesión: subimos tu sistema operativo.
+  </p>
+  <p style="color: var(--fg-dim); margin-top: 3rem; font-size: 1rem; text-align: right;">
+    fin. // gg wp
+  </p>
+</section>
+
+</body>
+</html>
