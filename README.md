@@ -2,19 +2,17 @@
 
 > Material del curso de programación para un estudiante de 13 años. Foco en Git, terminal, sistemas operativos y Python — con un enfoque muy práctico y proyectos reales.
 
-**Ver las slides:** https://TU-USUARIO.github.io/clases-programacion/
+**Ver las slides:** https://cirogamboa.github.io/programming-classes/
 
 ---
 
 ## Estructura del repo
 
 ```
-clases-programacion/
+programming-classes/
 ├── index.html          ← Landing del curso (lista de sesiones)
 ├── PLAN.md             ← Plan completo de clases (documento vivo)
 ├── ESTUDIANTES.md      ← Lista de estudiantes (para ejercicio colaborativo)
-├── docs/
-│   └── guia-profesor-sesion1.md   ← Guía detallada del profe
 └── sesion1/
     └── index.html      ← Slides de la sesión 1
 ```
@@ -44,8 +42,8 @@ Ver [PLAN.md](./PLAN.md) para el plan completo y actualizado.
 GitHub Pages, deploy automático desde la rama `main`, carpeta raíz.
 
 URLs:
-- `https://TU-USUARIO.github.io/clases-programacion/` → Landing
-- `https://TU-USUARIO.github.io/clases-programacion/sesion1/` → Slides sesión 1
+- `https://cirogamboa.github.io/programming-classes/` → Landing
+- `https://cirogamboa.github.io/prgramming-classes/sesion1/` → Slides sesión 1
 
 ## Cómo agregar una sesión nueva
 
