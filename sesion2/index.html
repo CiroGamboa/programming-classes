@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sesión 2 — Terminal + Commits con propósito</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e0d; --fg: #e8e6e1; --fg-dim: #8a8780;
+    --accent: #ff5722; --accent-2: #ffd166; --green: #4ade80;
+    --blue: #4a9eff; --copper: #b87333; --copper-bright: #d97c2f;
+    --line: #1f2624; --panel: #131918;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--fg); font-family: 'JetBrains Mono', monospace; overflow-x: hidden; }
+  body {
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(184, 115, 51, 0.10), transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(255, 209, 102, 0.05), transparent 50%);
+    background-attachment: fixed;
+  }
+  .slide { min-height: 100vh; width: 100%; padding: 60px 80px; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px dashed var(--line); position: relative; page-break-after: always; }
+  .slide-num { position: absolute; top: 30px; right: 40px; font-size: 0.75rem; color: var(--fg-dim); letter-spacing: 0.15em; }
+  .slide-tag { position: absolute; top: 30px; left: 80px; font-size: 0.7rem; color: var(--copper-bright); letter-spacing: 0.25em; text-transform: uppercase; font-weight: 700; }
+  .slide-tag.theory { color: var(--blue); }
+  .slide-tag.practice { color: var(--green); }
+  h1 { font-family: 'Fraunces', serif; font-weight: 900; font-size: clamp(2.5rem, 7vw, 6rem); line-height: 0.95; letter-spacing: -0.03em; margin-bottom: 1.5rem; }
+  h1 .accent { color: var(--copper-bright); font-style: italic; }
+  h1 .green { color: var(--green); }
+  h1 .copper { color: var(--copper); }
+  h2 { font-family: 'Fraunces', serif; font-weight: 600; font-size: clamp(1.8rem, 4vw, 3.2rem); line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1.2rem; }
+  h2 .accent { color: var(--copper-bright); }
+  h2 .green { color: var(--green); }
+  h2 .blue { color: var(--blue); }
+  p { font-size: 1.1rem; line-height: 1.6; max-width: 70ch; margin-bottom: 1rem; }
+  p.big { font-size: 1.4rem; line-height: 1.5; }
+  p.lead { font-family: 'Fraunces', serif; font-size: 1.6rem; line-height: 1.4; color: var(--fg); max-width: 32ch; }
+  .quote { font-family: 'Fraunces', serif; font-style: italic; font-size: 1.3rem; line-height: 1.4; color: var(--accent-2); border-left: 3px solid var(--copper-bright); padding-left: 1.5rem; margin: 1.5rem 0; max-width: 50ch; }
+  .quote .author { display: block; font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--fg-dim); margin-top: 0.8rem; }
+  code, pre { font-family: 'JetBrains Mono', monospace; background: var(--panel); border: 1px solid var(--line); }
+  code { padding: 2px 8px; border-radius: 3px; font-size: 0.9em; color: var(--accent-2); }
+  pre { padding: 1.3rem; border-radius: 6px; overflow-x: auto; font-size: 0.92rem; line-height: 1.6; margin: 1rem 0; color: var(--fg); }
+  pre code { background: none; border: none; padding: 0; color: inherit; }
+  pre .cmd { color: var(--green); }
+  pre .cmt { color: var(--fg-dim); font-style: italic; }
+  pre .str { color: var(--accent-2); }
+  pre .kw { color: var(--copper-bright); }
+  ul { list-style: none; margin: 1rem 0; }
+  ul li { padding: 0.45rem 0 0.45rem 1.8rem; position: relative; font-size: 1.05rem; line-height: 1.5; }
+  ul li::before { content: '▸'; position: absolute; left: 0; color: var(--copper-bright); font-weight: bold; }
+  ol { counter-reset: step; list-style: none; margin: 1.2rem 0; }
+  ol li { counter-increment: step; padding: 0.5rem 0 0.5rem 3.3rem; position: relative; font-size: 1.05rem; line-height: 1.5; }
+  ol li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 0.5rem; font-family: 'Fraunces', serif; font-weight: 900; font-size: 1.4rem; color: var(--copper-bright); line-height: 1; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-top: 1.5rem; }
+  .card { background: var(--panel); border: 1px solid var(--line); padding: 1.3rem; border-radius: 6px; }
+  .card h4 { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--copper-bright); margin-bottom: 0.7rem; }
+  .card p { font-size: 0.98rem; margin-bottom: 0.5rem; }
+  .terminal-mock { background: #000; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 1.2rem 0; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+  .terminal-mock .bar { background: #1a1a1a; padding: 7px 12px; display: flex; gap: 6px; border-bottom: 1px solid var(--line); align-items: center; }
+  .terminal-mock .bar .dots { display: flex; gap: 5px; }
+  .terminal-mock .bar .dots span { width: 11px; height: 11px; border-radius: 50%; }
+  .terminal-mock .bar .dots span:nth-child(1) { background: #ff5f57; }
+  .terminal-mock .bar .dots span:nth-child(2) { background: #febc2e; }
+  .terminal-mock .bar .dots span:nth-child(3) { background: #28c840; }
+  .terminal-mock .bar .label { margin-left: auto; margin-right: 10px; font-size: 0.72rem; color: var(--fg-dim); }
+  .terminal-mock pre { background: #000; border: none; margin: 0; border-radius: 0; font-size: 0.88rem; }
+  .badge { display: inline-block; padding: 4px 12px; background: var(--copper-bright); color: var(--bg); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 3px; margin-right: 0.3rem; }
+  .badge.green { background: var(--green); }
+  .badge.blue { background: var(--blue); color: white; }
+  .footer-note { position: absolute; bottom: 28px; left: 80px; right: 80px; font-size: 0.75rem; color: var(--fg-dim); border-top: 1px dashed var(--line); padding-top: 0.7rem; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  .checklist li { padding: 0.5rem 0 0.5rem 2.3rem; }
+  .checklist li::before { content: '☐'; color: var(--green); font-size: 1.2rem; top: 0.3rem; }
+  .tip { background: rgba(74, 158, 255, 0.08); border-left: 3px solid var(--blue); padding: 14px 18px; margin: 1.2rem 0; border-radius: 0 4px 4px 0; font-size: 0.98rem; }
+  .tip strong { color: var(--blue); }
+  .warn { background: rgba(255, 87, 34, 0.08); border-left: 3px solid var(--accent); padding: 14px 18px; margin: 1.2rem 0; border-radius: 0 4px 4px 0; font-size: 0.98rem; }
+  .warn strong { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--copper-bright); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.15em; }
+  .divider-slide { background: linear-gradient(135deg, rgba(184, 115, 51, 0.08), transparent), var(--bg); }
+  .divider-slide .number { font-family: 'Fraunces', serif; font-weight: 900; font-size: clamp(8rem, 20vw, 15rem); line-height: 0.85; color: var(--copper); opacity: 0.25; letter-spacing: -0.05em; }
+  .three-states { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+  .three-states .state { background: var(--panel); border: 1px solid var(--line); padding: 1.2rem; border-radius: 6px; }
+  .three-states .state .num { font-family: 'Fraunces', serif; font-weight: 900; font-size: 1.8rem; line-height: 1; margin-bottom: 0.3rem; }
+  .three-states .state.s1 .num { color: var(--accent); }
+  .three-states .state.s2 .num { color: var(--accent-2); }
+  .three-states .state.s3 .num { color: var(--green); }
+  .three-states .state h4 { font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--fg); }
+  .three-states .state p { font-size: 0.88rem; color: var(--fg-dim); line-height: 1.5; }
+  .challenge-box { background: var(--panel); border: 2px solid var(--copper-bright); border-radius: 8px; padding: 1.5rem; margin: 1rem 0; }
+  .challenge-box .label { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--copper-bright); margin-bottom: 0.5rem; }
+  .issue-mock { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 1.5rem; margin: 1.2rem 0; }
+  .issue-mock .header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .issue-mock .header .status { background: #238636; color: white; padding: 3px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+  .issue-mock .header .num { color: #7d8590; font-size: 0.95rem; }
+  .issue-mock h5 { color: #e6edf3; font-size: 1.3rem; font-weight: 600; margin-bottom: 0.8rem; }
+  .issue-mock .label-tag { display: inline-block; background: #1f3a5f; color: #79c0ff; padding: 2px 10px; border-radius: 20px; font-size: 0.72rem; margin-right: 0.3rem; }
+  .issue-mock .body { color: #c9d1d9; font-size: 0.95rem; line-height: 1.5; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #30363d; }
+  @media print { .slide { page-break-after: always; min-height: 100vh; } body { background: white; color: black; } }
+  @media (max-width: 768px) {
+    .slide { padding: 40px 30px; }
+    .slide-tag { left: 30px; }
+    .grid, .two-col, .three-states { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SLIDE 1: PORTADA ===== -->
+<section class="slide">
+  <div class="slide-tag">SESIÓN 02 / 60 MIN</div>
+  <div class="slide-num">01 — INTRO</div>
+  <h1>terminal y <span class="copper">commits</span><br>con propósito.</h1>
+  <p class="big" style="color: var(--fg-dim); margin-top: 1rem;">
+    Dos cosas. Sin apuro. Mucha práctica.<br>
+    Todo construyendo algo real para CopperOS.
+  </p>
+  <div class="footer-note">
+    Hoy: documentar v1.0 con un CHANGELOG profesional →
+  </div>
+</section>
+
+<!-- ===== SLIDE 2: CHECK-IN ===== -->
+<section class="slide">
+  <div class="slide-tag">CHECK-IN</div>
+  <div class="slide-num">02</div>
+  <h2>Antes de empezar</h2>
+  <p class="big">
+    Construiste CopperOS con kernel en C, bootloader en NASM<br>
+    y 8 apps. Eso es <span class="copper">grande</span>.
+  </p>
+  <p class="big" style="margin-top: 1rem;">
+    Pero hay <strong>cositas básicas</strong> que apretar primero<br>
+    antes de avanzar a workflows más serios.
+  </p>
+  <p style="color: var(--fg-dim); margin-top: 1rem;">
+    Hoy solo dos:
+  </p>
+  <ul>
+    <li><strong>Moverte cómodo en la terminal</strong></li>
+    <li><strong>Hacer commits con propósito real</strong> (no ejercicios sueltos)</li>
+  </ul>
+  <p style="color: var(--fg-dim); margin-top: 1rem; font-size: 1rem;">
+    Y al terminar, CopperOS va a tener algo que hoy no tiene.
+  </p>
+</section>
+
+<!-- ===== SLIDE 3: AGENDA ===== -->
+<section class="slide">
+  <div class="slide-tag">AGENDA</div>
+  <div class="slide-num">03</div>
+  <h2>Cómo va a fluir hoy</h2>
+  <p style="color: var(--fg-dim); margin-bottom: 1rem;">Dos bloques. <span class="badge blue">TEORÍA</span> corta + <span class="badge green">PRÁCTICA</span> larga.</p>
+  <ol>
+    <li><strong>Bloque 1 · Terminal</strong> <span style="color: var(--fg-dim); font-size: 0.85rem;">(25 min)</span></li>
+    <li><strong>Bloque 2 · Commits con propósito:</strong> documentar v1.0 con un CHANGELOG <span style="color: var(--fg-dim); font-size: 0.85rem;">(25 min)</span></li>
+    <li><strong>Cheatsheet + desafío + cierre</strong> <span style="color: var(--fg-dim); font-size: 0.85rem;">(10 min)</span></li>
+  </ol>
+  <div class="tip" style="margin-top: 1.5rem;">
+    <strong>📌 Para la próxima sesión:</strong> dejamos ramas y Pull Requests.
+    Es importante que primero te sientas cómodo escribiendo commits a mano.
+  </div>
+</section>
+
+<!-- ===== SLIDE 4: BLOQUE 1 DIVIDER ===== -->
+<section class="slide divider-slide">
+  <div class="slide-tag">BLOQUE 1 / 25 MIN</div>
+  <div class="slide-num">04</div>
+  <div class="number">01</div>
+  <h1 style="margin-top: -3rem;">La <span class="copper">terminal</span>.</h1>
+  <p class="lead">Empezamos por acá porque todo lo demás corre encima.</p>
+</section>
+
+<!-- ===== SLIDE 5: TEORÍA TERMINAL ===== -->
+<section class="slide">
+  <div class="slide-tag theory">B1 · TEORÍA · 3 MIN</div>
+  <div class="slide-num">05</div>
+  <h2>¿Qué es la <span class="blue">terminal</span>, exactamente?</h2>
+  <p class="big">
+    Una ventana de texto donde le decís a la computadora qué hacer,<br>
+    una <span style="color: var(--accent);">línea a la vez</span>.
+  </p>
+  <p style="margin-top: 1rem;">Tres palabras que la gente mezcla:</p>
+  <div class="three-states">
+    <div class="state s1"><div class="num">T</div><h4>Terminal</h4><p>La ventana donde escribís. Es un programa más.</p></div>
+    <div class="state s2"><div class="num">S</div><h4>Shell</h4><p>El intérprete que entiende los comandos. <code>bash</code>, <code>zsh</code>, etc.</p></div>
+    <div class="state s3"><div class="num">$</div><h4>Prompt</h4><p>El símbolo "te estoy esperando" (típicamente <code>$</code> o <code>%</code>).</p></div>
+  </div>
+  <div class="quote" style="margin-top: 1.5rem;">
+    "La GUI es para tareas. La terminal es para <em>poder</em>."
+  </div>
+</section>
+
+<!-- ===== SLIDE 6: 4 COMANDOS ESENCIALES ===== -->
+<section class="slide">
+  <div class="slide-tag theory">B1 · TEORÍA · 3 MIN</div>
+  <div class="slide-num">06</div>
+  <h2>Los 4 comandos que respondés <span class="copper">sin pensar</span></h2>
+  <table>
+    <thead><tr><th>Comando</th><th>Pregunta que responde</th></tr></thead>
+    <tbody>
+      <tr><td><code>pwd</code></td><td>¿Dónde estoy? <em style="color: var(--fg-dim);">(print working directory)</em></td></tr>
+      <tr><td><code>ls</code></td><td>¿Qué hay acá? <em style="color: var(--fg-dim);">(list)</em></td></tr>
+      <tr><td><code>cd</code></td><td>Llevame a otra carpeta <em style="color: var(--fg-dim);">(change directory)</em></td></tr>
+      <tr><td><code>cat</code></td><td>Mostrame el contenido de este archivo <em style="color: var(--fg-dim);">(concatenate)</em></td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top: 1rem;">Variantes que vas a usar todo el tiempo:</p>
+  <ul>
+    <li><code>ls -la</code> — listado largo incluyendo archivos ocultos (los que empiezan con punto)</li>
+    <li><code>cd ..</code> — subir un nivel</li>
+    <li><code>cd ~</code> — ir a tu home</li>
+    <li><code>cd -</code> — volver a la carpeta anterior (¡super útil!)</li>
+  </ul>
+</section>
+
+<!-- ===== SLIDE 7: TRUCOS QUE CAMBIAN VIDA ===== -->
+<section class="slide">
+  <div class="slide-tag theory">B1 · TEORÍA · 2 MIN</div>
+  <div class="slide-num">07</div>
+  <h2>Dos trucos que <span class="copper">cambian tu vida</span></h2>
+  <div class="grid">
+    <div class="card">
+      <h4>1. Tab completion</h4>
+      <p>Empezá a escribir un nombre y apretá <code>Tab</code>. La terminal lo completa por vos.</p>
+      <p style="color: var(--fg-dim); margin-top: 0.5rem;">Ejemplo: escribís <code>cd ker</code> + Tab → se completa a <code>cd kernel/</code></p>
+      <p style="color: var(--accent-2); margin-top: 0.5rem;">Si hay ambigüedad, apretás Tab dos veces y te muestra las opciones.</p>
+    </div>
+    <div class="card">
+      <h4>2. Flechas ↑ ↓</h4>
+      <p>Apretá <code>↑</code> para repetir el último comando. Seguí apretando para ir hacia atrás en el historial.</p>
+      <p style="color: var(--fg-dim); margin-top: 0.5rem;">Útil cuando ejecutás algo, falla, y querés corregir sin reescribir todo.</p>
+    </div>
+  </div>
+  <div class="tip" style="margin-top: 1rem;">
+    <strong>💡 Bonus:</strong> <code>Ctrl + L</code> limpia la pantalla.
+    <code>Ctrl + C</code> cancela el comando actual.
+    <code>Ctrl + A</code> te lleva al inicio de la línea.
+    <code>Ctrl + E</code> al final.
+  </div>
+</section>
+
+<!-- ===== SLIDE 8: PRÁCTICA 1 - NAVEGAR ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B1 · PRÁCTICA 1 · 6 MIN</div>
+  <div class="slide-num">08</div>
+  <h2>Navegá <span class="copper">CopperOS</span></h2>
+  <p>Abrí VS Code sobre tu repo de CopperOS. Terminal integrada con <code>Ctrl + ` </code>.</p>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL — CopperOS-entire-system</div></div>
+    <pre><code><span class="cmt"># 1. ¿Dónde estás parado?</span>
+<span class="cmd">pwd</span>
+
+<span class="cmt"># 2. ¿Qué hay acá? (con archivos ocultos)</span>
+<span class="cmd">ls -la</span>
+
+<span class="cmt"># 3. ¿Qué dice el README sin abrir el editor?</span>
+<span class="cmd">cat</span> README.md
+
+<span class="cmt"># 4. Entrá al kernel</span>
+<span class="cmd">cd</span> kernel<span class="kw">/</span>      <span class="cmt"># probá apretar Tab después de "ker"!</span>
+<span class="cmd">ls</span>
+
+<span class="cmt"># 5. Volvé a la raíz</span>
+<span class="cmd">cd</span> ..
+
+<span class="cmt"># 6. Vamos a apps/ y miremos qué hay</span>
+<span class="cmd">cd</span> apps
+<span class="cmd">ls -la</span>
+
+<span class="cmt"># 7. Volvé a la raíz con un truco</span>
+<span class="cmd">cd</span> -            <span class="cmt"># vuelve a donde estabas antes</span></code></pre>
+  </div>
+</section>
+
+<!-- ===== SLIDE 9: PRÁCTICA 2 - EXPLORAR CONTENIDO ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B1 · PRÁCTICA 2 · 5 MIN</div>
+  <div class="slide-num">09</div>
+  <h2>Ver contenido <span class="copper">sin editor</span></h2>
+  <p>Distintas formas de mirar archivos desde la terminal:</p>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL</div></div>
+    <pre><code><span class="cmt"># cat: muestra TODO el archivo de una</span>
+<span class="cmd">cat</span> Makefile
+
+<span class="cmt"># head: muestra solo las primeras 10 líneas</span>
+<span class="cmd">head</span> README.md
+
+<span class="cmt"># head con cantidad custom</span>
+<span class="cmd">head</span> -n 20 README.md      <span class="cmt"># primeras 20 líneas</span>
+
+<span class="cmt"># tail: muestra las últimas 10 líneas</span>
+<span class="cmd">tail</span> TODO.md
+
+<span class="cmt"># less: navegable, espacio para avanzar, q para salir</span>
+<span class="cmd">less</span> README.md            <span class="cmt"># ¡probá esto y apretá q para salir!</span>
+
+<span class="cmt"># wc: contar líneas, palabras, caracteres</span>
+<span class="cmd">wc</span> -l README.md           <span class="cmt"># cuántas líneas tiene</span></code></pre>
+  </div>
+  <p style="color: var(--fg-dim); margin-top: 1rem; font-size: 1rem;">
+    Cada uno tiene su momento. <code>cat</code> para archivos cortos.
+    <code>less</code> para archivos largos. <code>head</code>/<code>tail</code> para echar un vistazo rápido.
+  </p>
+</section>
+
+<!-- ===== SLIDE 10: PRÁCTICA 3 - MINI DESAFÍOS ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B1 · PRÁCTICA 3 · 6 MIN</div>
+  <div class="slide-num">10</div>
+  <h2>Mini desafíos sobre <span class="copper">CopperOS</span></h2>
+  <p>Resolvelos vos. Usá los comandos que aprendiste.</p>
+  <div class="challenge-box">
+    <div class="label">🎯 Desafío 1</div>
+    <p style="margin-top: 0.5rem;">¿Cuántas líneas tiene tu Makefile?</p>
+    <p style="color: var(--fg-dim); font-size: 0.9rem; margin-top: 0.3rem;">Pista: <code>wc</code></p>
+  </div>
+  <div class="challenge-box">
+    <div class="label">🎯 Desafío 2</div>
+    <p style="margin-top: 0.5rem;">¿Qué hay dentro de <code>kernel/</code>? Mostrame la lista.</p>
+  </div>
+  <div class="challenge-box">
+    <div class="label">🎯 Desafío 3</div>
+    <p style="margin-top: 0.5rem;">Mostrame las primeras 5 líneas del archivo Makefile sin abrirlo en VS Code.</p>
+  </div>
+  <div class="challenge-box">
+    <div class="label">🎯 Desafío 4 (bonus)</div>
+    <p style="margin-top: 0.5rem;">¿Cuántos archivos PNG hay en la raíz del repo?</p>
+    <p style="color: var(--fg-dim); font-size: 0.9rem; margin-top: 0.3rem;">Pista: combiná <code>ls</code> con <code>wc</code>... o pensá creativamente.</p>
+  </div>
+</section>
+
+<!-- ===== SLIDE 11: BLOQUE 2 DIVIDER ===== -->
+<section class="slide divider-slide">
+  <div class="slide-tag">BLOQUE 2 / 25 MIN</div>
+  <div class="slide-num">11</div>
+  <div class="number">02</div>
+  <h1 style="margin-top: -3rem;">Commits<br>con <span class="copper">propósito</span>.</h1>
+  <p class="lead">No commits sueltos. Trabajo real.</p>
+</section>
+
+<!-- ===== SLIDE 12: EL PROBLEMA ===== -->
+<section class="slide">
+  <div class="slide-tag">B2 · CONTEXTO · 2 MIN</div>
+  <div class="slide-num">12</div>
+  <h2>CopperOS tiene un <span class="copper">problema</span>.</h2>
+  <p class="big">
+    Acabás de lanzar la <strong>v1.0 "Copperhead"</strong>.<br>
+    Felicitaciones. En serio.
+  </p>
+  <p class="big" style="margin-top: 1rem;">
+    Pero alguien que entre a tu repo hoy y haga<br>
+    <em>"a ver, ¿qué tiene esta versión que no tenía antes?"</em>...<br>
+    no encuentra la respuesta en ningún lado.
+  </p>
+  <p style="margin-top: 1rem;">No tenés un <code>CHANGELOG.md</code>. Eso es lo que vamos a arreglar hoy.</p>
+  <p style="color: var(--accent-2); margin-top: 1rem; font-style: italic;">
+    Y de paso, vas a hacer 4-5 commits con propósito real.
+  </p>
+</section>
+
+<!-- ===== SLIDE 13: 3 ESTADOS ===== -->
+<section class="slide">
+  <div class="slide-tag theory">B2 · TEORÍA · 3 MIN</div>
+  <div class="slide-num">13</div>
+  <h2>Los <span class="blue">3 estados</span> de un archivo en Git</h2>
+  <p>Este modelo es <strong>el 80% de Git</strong>. Si te lo aprendés bien, el resto se entiende solo.</p>
+  <div class="three-states">
+    <div class="state s1"><div class="num">1</div><h4>Working Directory</h4><p>Lo que ves en VS Code. Lo que estás editando AHORA. Acá Git no se metió todavía.</p></div>
+    <div class="state s2"><div class="num">2</div><h4>Staging Area</h4><p>"Vitrina" donde poné lo que QUERÉS guardar en la próxima foto. Aún no es definitivo.</p></div>
+    <div class="state s3"><div class="num">3</div><h4>Repository</h4><p>El historial. Las fotos guardadas. Esto es lo que sobrevive.</p></div>
+  </div>
+  <pre style="margin-top: 1.2rem;"><code><span class="cmd">git add</span>   <span class="cmt"># mueve de Working → Staging</span>
+<span class="cmd">git commit</span> <span class="cmt"># mueve de Staging → Repository (¡toma la foto!)</span></code></pre>
+</section>
+
+<!-- ===== SLIDE 14: BUENOS COMMITS ===== -->
+<section class="slide">
+  <div class="slide-tag theory">B2 · TEORÍA · 2 MIN</div>
+  <div class="slide-num">14</div>
+  <h2>Cómo escribir un commit <span class="copper">decente</span></h2>
+  <div class="two-col">
+    <div>
+      <h4 style="color: #ff6b6b; font-family: monospace; text-transform: uppercase; margin-bottom: 0.7rem; font-size: 0.85rem;">❌ Así NO</h4>
+      <pre><code>"cambios"
+"asdf"
+"update"
+"fix stuff"
+"final"</code></pre>
+    </div>
+    <div>
+      <h4 style="color: var(--green); font-family: monospace; text-transform: uppercase; margin-bottom: 0.7rem; font-size: 0.85rem;">✅ Así SÍ</h4>
+      <pre><code>"docs: add CHANGELOG skeleton"
+"docs(changelog): document 8 apps"
+"docs(changelog): document boot path"
+"docs(changelog): add controls section"</code></pre>
+    </div>
+  </div>
+  <p class="big" style="margin-top: 1rem;">
+    Fórmula: <code style="color: var(--copper-bright);">tipo(área): qué hace</code>
+  </p>
+  <ul style="margin-top: 0.5rem;">
+    <li><strong>tipos:</strong> <code>feat</code>, <code>fix</code>, <code>docs</code>, <code>refactor</code>, <code>chore</code>, <code>style</code></li>
+    <li><strong>área (opcional):</strong> <code>kernel</code>, <code>boot</code>, <code>apps</code>, <code>changelog</code></li>
+    <li><strong>qué hace:</strong> en presente, corto, claro, en inglés (convención)</li>
+  </ul>
+</section>
+
+<!-- ===== SLIDE 15: MINI INTRO A ISSUES ===== -->
+<section class="slide">
+  <div class="slide-tag theory">B2 · TEORÍA · 2 MIN</div>
+  <div class="slide-num">15</div>
+  <h2>Antes de empezar: ¿qué es un <span class="blue">Issue</span>?</h2>
+  <p class="big">
+    Un Issue es una <strong>tarjeta</strong> que dice<br>
+    <em>"acá hay algo que hay que hacer"</em>.
+  </p>
+  <p style="margin-top: 0.8rem;">Vive en GitHub, junto a tu código. Tiene:</p>
+  <ul>
+    <li>Un <strong>número único</strong> (#1, #2, #3...)</li>
+    <li>Un <strong>título corto</strong></li>
+    <li>Una <strong>descripción</strong> de lo que hay que hacer</li>
+    <li><strong>Labels</strong> (bug, enhancement, docs, etc.)</li>
+    <li>Estado: abierto o cerrado</li>
+  </ul>
+  <div class="tip" style="margin-top: 1rem;">
+    <strong>💡 La idea:</strong> antes de empezar a programar, abrís un issue.
+    El issue es la conversación que tenés con tu yo futuro sobre QUÉ hay que hacer.
+    Después, tus commits resuelven ese issue paso a paso.
+  </div>
+  <p style="margin-top: 1rem; color: var(--fg-dim); font-size: 0.95rem;">
+    Hoy creamos uno y vemos cómo se conecta con commits. Profundizamos más adelante.
+  </p>
+</section>
+
+<!-- ===== SLIDE 16: PRÁCTICA 1 - CREAR ISSUE ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B2 · PRÁCTICA 1 · 4 MIN</div>
+  <div class="slide-num">16</div>
+  <h2>Creemos el issue en GitHub</h2>
+  <ol>
+    <li>Andá a <code>github.com/Aladeltaios/CopperOS-entire-system/issues</code></li>
+    <li>Click en <strong>New issue</strong></li>
+    <li>Completá así:</li>
+  </ol>
+  <div class="issue-mock">
+    <div class="header">
+      <span class="status">● Open</span>
+      <span class="num">#1</span>
+    </div>
+    <h5>Add CHANGELOG.md documenting v1.0 "Copperhead"</h5>
+    <div>
+      <span class="label-tag">documentation</span>
+      <span class="label-tag">good first issue</span>
+    </div>
+    <div class="body">
+      <p>CopperOS v1.0 was released but there's no CHANGELOG documenting what's included in this version. New visitors can't tell what features ship with v1.0.</p>
+      <p style="margin-top: 0.5rem;"><strong>To do:</strong></p>
+      <p>- [ ] Create CHANGELOG.md following Keep a Changelog format<br>
+      - [ ] Document the 8 built-in apps<br>
+      - [ ] Document the boot path and kernel features<br>
+      - [ ] Document the controls and keybindings</p>
+    </div>
+  </div>
+  <p style="color: var(--fg-dim); font-size: 0.95rem; margin-top: 0.5rem;">
+    Click <strong>Submit new issue</strong>. Anotá el número (#1 si es el primero).
+  </p>
+</section>
+
+<!-- ===== SLIDE 17: PRÁCTICA 2 - PRIMER COMMIT ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B2 · PRÁCTICA 2 · 6 MIN</div>
+  <div class="slide-num">17</div>
+  <h2>Commit #1: la estructura del CHANGELOG</h2>
+  <p>Volvé a la terminal en VS Code. Vamos a crear el archivo con su estructura básica.</p>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL</div></div>
+    <pre><code><span class="cmt"># 1. Crear el archivo desde terminal</span>
+<span class="cmd">touch</span> CHANGELOG.md
+
+<span class="cmt"># 2. Abrirlo en VS Code y pegar el contenido base (slide siguiente)</span>
+<span class="cmd">code</span> CHANGELOG.md
+
+<span class="cmt"># 3. Ver el estado: hay un archivo nuevo</span>
+<span class="cmd">git status</span>             <span class="cmt"># aparece "untracked file"</span>
+
+<span class="cmt"># 4. Stagear y commitear</span>
+<span class="cmd">git add</span> CHANGELOG.md
+<span class="cmd">git commit -m</span> <span class="str">"docs: add CHANGELOG skeleton (#1)"</span></code></pre>
+  </div>
+  <div class="tip">
+    <strong>💡 El <code>(#1)</code> al final</strong> del mensaje conecta este commit con el issue.
+    GitHub lo muestra en el issue automáticamente. <em>El issue empieza a tener historia.</em>
+  </div>
+</section>
+
+<!-- ===== SLIDE 18: CONTENIDO INICIAL CHANGELOG ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B2 · PRÁCTICA 2 · CONTENIDO</div>
+  <div class="slide-num">18</div>
+  <h2>El contenido del primer commit</h2>
+  <p>Pegá esto en <code>CHANGELOG.md</code> (después lo vamos completando):</p>
+  <pre><code><span class="kw"># Changelog</span>
+
+All notable changes to CopperOS are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/),
+and this project adheres to [Semantic Versioning](https://semver.org/).
+
+<span class="kw">## [1.0.0] - 2026-05-31 — "Copperhead"</span>
+
+<span class="kw">### Added</span>
+
+_(documentamos esto en el próximo commit)_
+
+<span class="kw">### Build</span>
+
+_(documentamos esto en el commit siguiente)_
+
+<span class="kw">### Controls</span>
+
+_(documentamos esto al final)_</code></pre>
+  <p style="color: var(--fg-dim); margin-top: 1rem; font-size: 0.95rem;">
+    Guardá con <code>Ctrl+S</code> y volvé a la terminal para hacer el commit (slide anterior).
+  </p>
+</section>
+
+<!-- ===== SLIDE 19: PRÁCTICA 3 - COMMITS POR SECCIÓN ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B2 · PRÁCTICA 3 · 10 MIN</div>
+  <div class="slide-num">19</div>
+  <h2>Llenar el CHANGELOG, <span class="copper">una sección por commit</span></h2>
+  <p>Ahora completamos cada sección. <strong>Una sección = un commit</strong>.</p>
+  <div class="card" style="margin-top: 1rem;">
+    <h4>Commit #2 — sección "Added"</h4>
+    <p>Documentar las 8 apps built-in: File Explorer, Internet Explorer, Activity Manager, Paint, System Settings, System Updates, Calculator, TXT Editor.</p>
+    <pre style="font-size: 0.85rem; margin-top: 0.5rem;"><code><span class="cmd">git add</span> CHANGELOG.md
+<span class="cmd">git commit -m</span> <span class="str">"docs(changelog): document 8 built-in apps (#1)"</span></code></pre>
+  </div>
+  <div class="card" style="margin-top: 0.7rem;">
+    <h4>Commit #3 — sección "Build"</h4>
+    <p>BIOS boot sector en NASM, kernel freestanding en C, framebuffer VESA 1280x720, off-screen composition.</p>
+    <pre style="font-size: 0.85rem; margin-top: 0.5rem;"><code><span class="cmd">git commit -m</span> <span class="str">"docs(changelog): document boot path and kernel (#1)"</span></code></pre>
+  </div>
+  <div class="card" style="margin-top: 0.7rem;">
+    <h4>Commit #4 — sección "Controls"</h4>
+    <p>Las teclas IJKL, Tab, Enter, S, 1-8, WASD, Space, etc. del README, en tabla Markdown.</p>
+    <pre style="font-size: 0.85rem; margin-top: 0.5rem;"><code><span class="cmd">git commit -m</span> <span class="str">"docs(changelog): add controls reference (#1)"</span></code></pre>
+  </div>
+</section>
+
+<!-- ===== SLIDE 20: PRÁCTICA 4 - INSPECCIÓN ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B2 · PRÁCTICA 4 · 3 MIN</div>
+  <div class="slide-num">20</div>
+  <h2>Ver el trabajo hecho</h2>
+  <p>Después de todos los commits, miremos el resultado:</p>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL</div></div>
+    <pre><code><span class="cmt"># Ver los 4 commits que hiciste</span>
+<span class="cmd">git log --oneline</span> -5
+
+<span class="cmt"># Salida esperada:</span>
+<span class="cmt"># abc1234 docs(changelog): add controls reference (#1)</span>
+<span class="cmt"># def5678 docs(changelog): document boot path and kernel (#1)</span>
+<span class="cmt"># ghi9012 docs(changelog): document 8 built-in apps (#1)</span>
+<span class="cmt"># jkl3456 docs: add CHANGELOG skeleton (#1)</span>
+
+<span class="cmt"># Ver el detalle de un commit específico</span>
+<span class="cmd">git show</span> HEAD            <span class="cmt"># el último commit con diff completo</span>
+
+<span class="cmt"># Ver el archivo final</span>
+<span class="cmd">cat</span> CHANGELOG.md</code></pre>
+  </div>
+  <div class="warn">
+    <strong>⚠️ No hagas push todavía.</strong> Estos commits están solo en tu compu.
+    Cómo subirlos correctamente (con una rama y un PR) lo vemos en la próxima sesión.
+  </div>
+</section>
+
+<!-- ===== SLIDE 21: REFLEXIÓN ===== -->
+<section class="slide">
+  <div class="slide-tag">REFLEXIÓN</div>
+  <div class="slide-num">21</div>
+  <h2>Lo que <span class="copper">acaba de pasar</span></h2>
+  <ul>
+    <li>Abriste un <strong>issue</strong> documentando una mejora real para CopperOS</li>
+    <li>Hiciste <strong>4 commits con propósito</strong>, cada uno avanzando una parte del trabajo</li>
+    <li>Cada mensaje de commit referencia el issue con <code>(#1)</code></li>
+    <li>El historial cuenta una <strong>historia coherente</strong></li>
+    <li>Y CopperOS ahora tiene algo que no tenía: documentación de su release</li>
+  </ul>
+  <p class="big" style="margin-top: 1.5rem;">
+    Esto es lo que hace un <span class="copper">ingeniero senior</span>:<br>
+    no commits sueltos, sino unidades de trabajo<br>
+    que avanzan hacia un objetivo claro.
+  </p>
+  <p class="big" style="margin-top: 0.8rem; color: var(--accent-2);">
+    Volvé al issue en GitHub. Tus commits aparecen ahí.
+  </p>
+</section>
+
+<!-- ===== SLIDE 22: CHEATSHEET ===== -->
+<section class="slide">
+  <div class="slide-tag">REFERENCIA</div>
+  <div class="slide-num">22</div>
+  <h2>Tu cheatsheet de <span class="copper">hoy</span></h2>
+  <div class="two-col">
+    <div>
+      <h4 style="color: var(--blue); font-family: monospace; text-transform: uppercase; font-size: 0.8rem; margin-bottom: 0.7rem;">Terminal</h4>
+      <pre style="font-size: 0.85rem;"><code><span class="cmd">pwd</span>           <span class="cmt"># dónde estoy</span>
+<span class="cmd">ls -la</span>        <span class="cmt"># qué hay</span>
+<span class="cmd">cd</span> &lt;dir&gt;      <span class="cmt"># ir a carpeta</span>
+<span class="cmd">cd ..</span>         <span class="cmt"># subir un nivel</span>
+<span class="cmd">cd -</span>          <span class="cmt"># carpeta anterior</span>
+<span class="cmd">cat</span> &lt;file&gt;    <span class="cmt"># ver contenido</span>
+<span class="cmd">head -n N</span>     <span class="cmt"># primeras N líneas</span>
+<span class="cmd">less</span> &lt;file&gt;   <span class="cmt"># navegable (q salir)</span>
+<span class="cmd">wc -l</span> &lt;file&gt;  <span class="cmt"># contar líneas</span>
+<span class="cmd">touch</span> &lt;file&gt;  <span class="cmt"># crear archivo</span></code></pre>
+    </div>
+    <div>
+      <h4 style="color: var(--green); font-family: monospace; text-transform: uppercase; font-size: 0.8rem; margin-bottom: 0.7rem;">Git: commits</h4>
+      <pre style="font-size: 0.85rem;"><code><span class="cmd">git status</span>
+<span class="cmd">git diff</span>
+<span class="cmd">git add</span> &lt;file&gt;
+<span class="cmd">git commit -m</span> <span class="str">"..."</span>
+<span class="cmd">git log --oneline</span>
+<span class="cmd">git show</span>
+<span class="cmd">git show</span> &lt;hash&gt;</code></pre>
+    </div>
+  </div>
+  <div class="tip" style="margin-top: 1rem;">
+    <strong>💡 Conectar commits con issues:</strong> agregá <code>(#N)</code> al final del mensaje.
+    Formato del mensaje: <code>tipo(área): qué hace (#N)</code>.
+  </div>
+</section>
+
+<!-- ===== SLIDE 23: DESAFÍO ===== -->
+<section class="slide">
+  <div class="slide-tag">DESAFÍO / PARA CASA</div>
+  <div class="slide-num">23</div>
+  <h1>Tu misión<br>esta <span class="copper">semana</span>.</h1>
+  <p class="big" style="margin-top: 0.8rem;">
+    Otro ciclo completo: identificar → documentar → resolver.
+  </p>
+  <ul class="checklist" style="margin-top: 1rem;">
+    <li><strong>Identificá UNA mejora chica</strong> que CopperOS necesite (ideas: agregar un README más prolijo, documentar una app específica, crear un archivo CONTRIBUTING.md, organizar los screenshots en una carpeta)</li>
+    <li><strong>Creá un issue #2</strong> en GitHub con título, descripción y checklist de subtareas (mínimo 3 subtareas)</li>
+    <li><strong>Resolvé el issue en 3-5 commits</strong> chicos durante la semana, uno por cada subtarea</li>
+    <li>Cada mensaje de commit con formato <code>tipo(área): qué hace (#2)</code></li>
+    <li>Antes de cada commit: corré <code>git status</code> y <code>git diff</code></li>
+  </ul>
+  <div class="challenge-box" style="margin-top: 1rem;">
+    <div class="label">🎯 Bonus terminal</div>
+    <p style="margin-top: 0.3rem;">Encontrá 3 comandos de terminal que no vimos hoy y mandámelos con un ejemplo. Pista: <code>man &lt;comando&gt;</code>.</p>
+  </div>
+</section>
+
+<!-- ===== SLIDE 24: CIERRE ===== -->
+<section class="slide">
+  <div class="slide-tag">CIERRE</div>
+  <div class="slide-num">24 / 24</div>
+  <h1>Hoy aprendiste<br>algo <span class="green">para siempre</span>.</h1>
+  <p class="big" style="margin-top: 1.2rem;">
+    Moverte cómodo en la terminal. Entender los 3 estados de Git.<br>
+    Y lo más importante: <span class="copper">hacer commits que sirven para algo</span>.
+  </p>
+  <p class="big" style="margin-top: 1rem;">
+    Empezaste con un issue documentando una mejora.<br>
+    Terminaste con CopperOS teniendo un CHANGELOG real.<br>
+    Cuatro commits que cuentan esa historia.
+  </p>
+  <p class="big" style="margin-top: 1.2rem; color: var(--copper-bright);">
+    Próxima sesión: <strong>ramas y Pull Requests</strong>.<br>
+    Vas a cerrar ese issue formalmente.
+  </p>
+  <p style="color: var(--fg-dim); margin-top: 1.5rem; font-size: 0.9rem; text-align: right;">
+    fin. // CopperOS ahora documentado
+  </p>
+</section>
+
+</body>
+</html>

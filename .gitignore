@@ -20,5 +20,4 @@ desktop.ini
 *.log
 
 # Notas privadas del profesor (que no van al repo público)
-notas-privadas/
-borradores/
+docs/
