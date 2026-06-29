@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sesión 3 — Planeación, Ramas y Pull Requests</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e0d; --fg: #e8e6e1; --fg-dim: #8a8780;
+    --accent: #ff5722; --accent-2: #ffd166; --green: #4ade80;
+    --blue: #4a9eff; --copper: #b87333; --copper-bright: #d97c2f;
+    --purple: #b06cf2; --red: #ff6b6b;
+    --line: #1f2624; --panel: #131918;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--fg); font-family: 'JetBrains Mono', monospace; overflow-x: hidden; }
+  body {
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(184, 115, 51, 0.10), transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(176, 108, 242, 0.05), transparent 50%);
+    background-attachment: fixed;
+  }
+  .slide { min-height: 100vh; width: 100%; padding: 60px 80px; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px dashed var(--line); position: relative; page-break-after: always; }
+  .slide-num { position: absolute; top: 30px; right: 40px; font-size: 0.75rem; color: var(--fg-dim); letter-spacing: 0.15em; }
+  .slide-tag { position: absolute; top: 30px; left: 80px; font-size: 0.7rem; color: var(--copper-bright); letter-spacing: 0.25em; text-transform: uppercase; font-weight: 700; }
+  .slide-tag.theory { color: var(--blue); }
+  .slide-tag.practice { color: var(--green); }
+  .slide-tag.visual { color: var(--purple); }
+  h1 { font-family: 'Fraunces', serif; font-weight: 900; font-size: clamp(2.5rem, 7vw, 6rem); line-height: 0.95; letter-spacing: -0.03em; margin-bottom: 1.5rem; }
+  h1 .accent { color: var(--copper-bright); font-style: italic; }
+  h1 .green { color: var(--green); }
+  h1 .copper { color: var(--copper); }
+  h1 .purple { color: var(--purple); }
+  h2 { font-family: 'Fraunces', serif; font-weight: 600; font-size: clamp(1.7rem, 3.8vw, 3rem); line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1rem; }
+  h2 .accent { color: var(--copper-bright); }
+  h2 .green { color: var(--green); }
+  h2 .blue { color: var(--blue); }
+  h2 .purple { color: var(--purple); }
+  p { font-size: 1.1rem; line-height: 1.6; max-width: 70ch; margin-bottom: 1rem; }
+  p.big { font-size: 1.35rem; line-height: 1.5; }
+  p.lead { font-family: 'Fraunces', serif; font-size: 1.5rem; line-height: 1.4; color: var(--fg); max-width: 32ch; }
+  .quote { font-family: 'Fraunces', serif; font-style: italic; font-size: 1.25rem; line-height: 1.4; color: var(--accent-2); border-left: 3px solid var(--copper-bright); padding-left: 1.5rem; margin: 1.2rem 0; max-width: 50ch; }
+  code, pre { font-family: 'JetBrains Mono', monospace; background: var(--panel); border: 1px solid var(--line); }
+  code { padding: 2px 8px; border-radius: 3px; font-size: 0.9em; color: var(--accent-2); }
+  pre { padding: 1.2rem; border-radius: 6px; overflow-x: auto; font-size: 0.88rem; line-height: 1.6; margin: 0.8rem 0; color: var(--fg); }
+  pre code { background: none; border: none; padding: 0; color: inherit; }
+  pre .cmd { color: var(--green); }
+  pre .cmt { color: var(--fg-dim); font-style: italic; }
+  pre .str { color: var(--accent-2); }
+  pre .kw { color: var(--copper-bright); }
+  pre .br { color: var(--purple); font-weight: 700; }
+  ul { list-style: none; margin: 0.8rem 0; }
+  ul li { padding: 0.4rem 0 0.4rem 1.8rem; position: relative; font-size: 1.05rem; line-height: 1.5; }
+  ul li::before { content: '▸'; position: absolute; left: 0; color: var(--copper-bright); font-weight: bold; }
+  ol { counter-reset: step; list-style: none; margin: 1rem 0; }
+  ol li { counter-increment: step; padding: 0.45rem 0 0.45rem 3.3rem; position: relative; font-size: 1.05rem; line-height: 1.5; }
+  ol li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 0.45rem; font-family: 'Fraunces', serif; font-weight: 900; font-size: 1.4rem; color: var(--copper-bright); line-height: 1; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; margin-top: 1rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem; }
+  .card { background: var(--panel); border: 1px solid var(--line); padding: 1.2rem; border-radius: 6px; }
+  .card h4 { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--copper-bright); margin-bottom: 0.6rem; }
+  .card p { font-size: 0.95rem; margin-bottom: 0.4rem; }
+  .terminal-mock { background: #000; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 1rem 0; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+  .terminal-mock .bar { background: #1a1a1a; padding: 7px 12px; display: flex; gap: 6px; border-bottom: 1px solid var(--line); align-items: center; }
+  .terminal-mock .bar .dots { display: flex; gap: 5px; }
+  .terminal-mock .bar .dots span { width: 11px; height: 11px; border-radius: 50%; }
+  .terminal-mock .bar .dots span:nth-child(1) { background: #ff5f57; }
+  .terminal-mock .bar .dots span:nth-child(2) { background: #febc2e; }
+  .terminal-mock .bar .dots span:nth-child(3) { background: #28c840; }
+  .terminal-mock .bar .label { margin-left: auto; margin-right: 10px; font-size: 0.72rem; color: var(--fg-dim); }
+  .terminal-mock pre { background: #000; border: none; margin: 0; border-radius: 0; font-size: 0.85rem; }
+  .badge { display: inline-block; padding: 4px 12px; background: var(--copper-bright); color: var(--bg); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 3px; margin-right: 0.3rem; }
+  .badge.green { background: var(--green); }
+  .badge.blue { background: var(--blue); color: white; }
+  .badge.purple { background: var(--purple); color: white; }
+  .footer-note { position: absolute; bottom: 28px; left: 80px; right: 80px; font-size: 0.75rem; color: var(--fg-dim); border-top: 1px dashed var(--line); padding-top: 0.7rem; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start; }
+  .checklist li { padding: 0.5rem 0 0.5rem 2.3rem; }
+  .checklist li::before { content: '☐'; color: var(--green); font-size: 1.2rem; top: 0.3rem; }
+  .tip { background: rgba(74, 158, 255, 0.08); border-left: 3px solid var(--blue); padding: 12px 16px; margin: 1rem 0; border-radius: 0 4px 4px 0; font-size: 0.95rem; }
+  .tip strong { color: var(--blue); }
+  .warn { background: rgba(255, 87, 34, 0.08); border-left: 3px solid var(--accent); padding: 12px 16px; margin: 1rem 0; border-radius: 0 4px 4px 0; font-size: 0.95rem; }
+  .warn strong { color: var(--accent); }
+  .magic { background: rgba(176, 108, 242, 0.1); border-left: 3px solid var(--purple); padding: 12px 16px; margin: 1rem 0; border-radius: 0 4px 4px 0; font-size: 0.95rem; }
+  .magic strong { color: var(--purple); }
+  .divider-slide { background: linear-gradient(135deg, rgba(184, 115, 51, 0.08), transparent), var(--bg); }
+  .divider-slide .number { font-family: 'Fraunces', serif; font-weight: 900; font-size: clamp(7rem, 18vw, 13rem); line-height: 0.85; color: var(--copper); opacity: 0.25; letter-spacing: -0.05em; }
+  .challenge-box { background: var(--panel); border: 2px solid var(--copper-bright); border-radius: 8px; padding: 1.3rem; margin: 0.8rem 0; }
+  .challenge-box .label { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--copper-bright); margin-bottom: 0.4rem; }
+
+  /* GitHub-style mocks */
+  .gh-mock { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 1.3rem; margin: 1rem 0; }
+  .gh-mock .header { display: flex; align-items: center; gap: 10px; margin-bottom: 0.8rem; flex-wrap: wrap; }
+  .gh-mock .status-open { background: #238636; color: white; padding: 3px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+  .gh-mock .status-closed { background: #8957e5; color: white; padding: 3px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+  .gh-mock .status-merged { background: #8957e5; color: white; padding: 3px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+  .gh-mock .num { color: #7d8590; font-size: 0.9rem; }
+  .gh-mock h5 { color: #e6edf3; font-size: 1.15rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .gh-mock .label-tag { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.68rem; margin-right: 0.3rem; }
+  .gh-mock .l-docs { background: #0c2d6b; color: #79c0ff; }
+  .gh-mock .l-feat { background: #033a16; color: #7ee787; }
+  .gh-mock .l-bug { background: #67060c; color: #ff7b72; }
+  .gh-mock .l-ui { background: #4d2d1a; color: #ffa657; }
+  .gh-mock .l-good { background: #2d1b4f; color: #d2a8ff; }
+  .gh-mock .body { color: #c9d1d9; font-size: 0.9rem; line-height: 1.5; margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid #30363d; }
+  .gh-mock .body code { background: #161b22; color: #79c0ff; }
+
+  /* Branch diagram SVG container */
+  .branch-svg { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1.5rem; margin: 1rem 0; }
+  .branch-svg svg { width: 100%; height: auto; display: block; }
+
+  /* Visual comparison */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.2rem 0; }
+  .compare .side { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1.2rem; }
+  .compare .side.bad { border-color: var(--red); }
+  .compare .side.good { border-color: var(--green); }
+  .compare .side h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 0.8rem; }
+  .compare .side.bad h4 { color: var(--red); }
+  .compare .side.good h4 { color: var(--green); }
+
+  /* Flow diagram */
+  .flow { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 1.5rem 0; flex-wrap: wrap; }
+  .flow-step { background: var(--panel); border: 2px solid var(--line); border-radius: 8px; padding: 0.8rem 1rem; text-align: center; min-width: 110px; transition: all 0.2s; }
+  .flow-step .icon { font-size: 1.3rem; margin-bottom: 4px; display: block; }
+  .flow-step .label { font-size: 0.78rem; color: var(--fg); font-weight: 600; }
+  .flow-step.active { border-color: var(--copper-bright); background: rgba(184, 115, 51, 0.1); }
+  .flow-arrow { color: var(--copper-bright); font-size: 1.4rem; font-weight: bold; }
+
+  /* PR mockup specific */
+  .pr-mock { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; margin: 1rem 0; overflow: hidden; }
+  .pr-mock .pr-header { padding: 1.2rem; border-bottom: 1px solid #30363d; }
+  .pr-mock .pr-title { color: #e6edf3; font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .pr-mock .pr-meta { color: #7d8590; font-size: 0.85rem; }
+  .pr-mock .pr-meta .branch { background: #1f3a5f; color: #79c0ff; padding: 2px 8px; border-radius: 4px; font-family: monospace; font-size: 0.8rem; }
+  .pr-mock .pr-body { padding: 1.2rem; color: #c9d1d9; font-size: 0.9rem; line-height: 1.5; }
+  .pr-mock .pr-merge { background: #161b22; padding: 1rem 1.2rem; border-top: 1px solid #30363d; display: flex; align-items: center; gap: 12px; }
+  .pr-mock .merge-btn { background: #238636; color: white; padding: 6px 16px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; }
+  .pr-mock .diff-mock { padding: 0.5rem 1.2rem; background: #0d1117; font-family: monospace; font-size: 0.82rem; }
+  .pr-mock .diff-mock .add { color: #7ee787; background: rgba(46, 160, 67, 0.15); padding: 1px 8px; display: block; }
+  .pr-mock .diff-mock .del { color: #ff7b72; background: rgba(248, 81, 73, 0.15); padding: 1px 8px; display: block; }
+  .pr-mock .diff-mock .ctx { color: #8b949e; padding: 1px 8px; display: block; }
+
+  /* Recap items */
+  .recap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin: 1rem 0; }
+  .recap-item { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 0.8rem; text-align: center; font-size: 0.85rem; }
+  .recap-item.done { border-color: var(--green); background: rgba(74, 222, 128, 0.05); }
+  .recap-item .check { color: var(--green); font-size: 1.2rem; display: block; margin-bottom: 0.3rem; }
+
+  @media print { .slide { page-break-after: always; min-height: 100vh; } body { background: white; color: black; } }
+  @media (max-width: 768px) {
+    .slide { padding: 40px 30px; }
+    .slide-tag { left: 30px; }
+    .grid, .grid-3, .two-col, .compare, .recap-grid { grid-template-columns: 1fr; }
+    .flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SLIDE 1: PORTADA ===== -->
+<section class="slide">
+  <div class="slide-tag">SESIÓN 03 / 60 MIN</div>
+  <div class="slide-num">01 — INTRO</div>
+  <h1>planear, ramas<br>y <span class="copper">pull requests</span>.</h1>
+  <p class="big" style="color: var(--fg-dim); margin-top: 1rem;">
+    Hoy aprendés a planear como ingeniero<br>
+    y a subir tu trabajo a GitHub <strong>bien</strong>.
+  </p>
+  <div class="footer-note">
+    Al final: tus commits de la semana, publicados con un workflow profesional →
+  </div>
+</section>
+
+<!-- ===== SLIDE 2: CHECK-IN ===== -->
+<section class="slide">
+  <div class="slide-tag">CHECK-IN</div>
+  <div class="slide-num">02</div>
+  <h2>¿Cómo te fue con el desafío?</h2>
+  <p style="color: var(--fg-dim); margin-bottom: 1rem;">Veamos juntos lo que hiciste durante la semana:</p>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL — CopperOS</div></div>
+    <pre><code><span class="cmt"># Ver los commits que hiciste</span>
+<span class="cmd">git log --oneline</span> -15
+
+<span class="cmt"># Ver el estado actual del repo</span>
+<span class="cmd">git status</span></code></pre>
+  </div>
+  <p style="margin-top: 1rem;">Lo que esperamos ver:</p>
+  <ul>
+    <li>Los 4 commits del CHANGELOG que hicimos juntos</li>
+    <li>3-5 commits más del Issue #2 que vos elegiste</li>
+    <li>Todos con formato <code>tipo(área): qué hace (#N)</code></li>
+  </ul>
+  <p style="color: var(--accent-2); margin-top: 0.8rem; font-style: italic;">
+    Todo eso vive solo en tu compu todavía. <strong>Hoy lo subimos a GitHub.</strong>
+  </p>
+</section>
+
+<!-- ===== SLIDE 3: AGENDA ===== -->
+<section class="slide">
+  <div class="slide-tag">AGENDA</div>
+  <div class="slide-num">03</div>
+  <h2>Tres bloques hoy</h2>
+  <ol>
+    <li><strong>Planeación:</strong> crear issues para CopperOS como un equipo de verdad <span style="color: var(--fg-dim); font-size: 0.85rem;">(15 min)</span></li>
+    <li><strong>Ramas:</strong> trabajar aislado, sin tocar main <span style="color: var(--fg-dim); font-size: 0.85rem;">(22 min)</span></li>
+    <li><strong>Pull Requests:</strong> proponer y mergear cambios <span style="color: var(--fg-dim); font-size: 0.85rem;">(18 min)</span></li>
+    <li><strong>Cierre + desafío</strong> <span style="color: var(--fg-dim); font-size: 0.85rem;">(5 min)</span></li>
+  </ol>
+  <div class="tip" style="margin-top: 1.5rem;">
+    <strong>🎯 Promesa de hoy:</strong> al terminar, vas a haber pasado tu trabajo de "vive en mi compu"
+    a "publicado en GitHub con un PR profesional". Y CopperOS va a tener un roadmap real.
+  </div>
+</section>
+
+<!-- ===== SLIDE 4: BLOQUE 1 DIVIDER ===== -->
+<section class="slide divider-slide">
+  <div class="slide-tag">BLOQUE 1 / 15 MIN</div>
+  <div class="slide-num">04</div>
+  <div class="number">01</div>
+  <h1 style="margin-top: -2.5rem;"><span class="copper">Planear</span><br>antes de codear.</h1>
+  <p class="lead">Los ingenieros no empiezan tipeando. Empiezan pensando.</p>
+</section>
+
+<!-- ===== SLIDE 5: POR QUÉ PLANEAR (VISUAL) ===== -->
+<section class="slide">
+  <div class="slide-tag visual">B1 · VISUAL · 3 MIN</div>
+  <div class="slide-num">05</div>
+  <h2>Dos formas de trabajar</h2>
+  <div class="compare">
+    <div class="side bad">
+      <h4>❌ Sin planeación</h4>
+      <p style="font-size: 0.92rem;">Abrís el editor. Empezás a tipear. Cambiás de idea a mitad. Te perdés en detalles. Olvidás qué querías hacer.</p>
+      <div style="margin-top: 0.8rem; font-family: monospace; font-size: 0.8rem; color: var(--fg-dim); line-height: 1.7;">
+        Lunes: empiezo a hacer X<br>
+        Martes: ah, mejor agrego Y<br>
+        Miércoles: ¿qué era X?<br>
+        Jueves: code abandonado<br>
+        Viernes: 😵
+      </div>
+    </div>
+    <div class="side good">
+      <h4>✅ Con planeación</h4>
+      <p style="font-size: 0.92rem;">Abrís un issue. Describís qué hay que hacer y por qué. Hacés una lista de pasos. Después codear es solo ejecutar.</p>
+      <div style="margin-top: 0.8rem; font-family: monospace; font-size: 0.8rem; color: var(--fg-dim); line-height: 1.7;">
+        Issue #5: agregar feature X<br>
+        ☐ Paso 1<br>
+        ☐ Paso 2<br>
+        ☐ Paso 3<br>
+        Tachás según avanzás ✓
+      </div>
+    </div>
+  </div>
+  <p class="big" style="margin-top: 1.2rem;">
+    Los issues son la <span class="copper">memoria externa</span> del proyecto.
+  </p>
+</section>
+
+<!-- ===== SLIDE 6: ANATOMÍA DE UN BUEN ISSUE ===== -->
+<section class="slide">
+  <div class="slide-tag visual">B1 · VISUAL · 3 MIN</div>
+  <div class="slide-num">06</div>
+  <h2>Anatomía de un <span class="copper">buen issue</span></h2>
+  <div class="gh-mock">
+    <div class="header">
+      <span class="status-open">● Open</span>
+      <span class="num">#5</span>
+    </div>
+    <h5>Add Snake game as a built-in app</h5>
+    <div style="margin-bottom: 0.5rem;">
+      <span class="label-tag l-feat">enhancement</span>
+      <span class="label-tag l-ui">apps</span>
+      <span class="label-tag l-good">good first issue</span>
+    </div>
+    <div class="body">
+      <p><strong>What:</strong> Add a Snake game accessible from the Start menu as app #9.</p>
+      <p style="margin-top: 0.5rem;"><strong>Why:</strong> CopperOS currently has 8 apps, mostly utilities. A game would showcase the framebuffer/input system and be fun to demo.</p>
+      <p style="margin-top: 0.5rem;"><strong>To do:</strong></p>
+      <p>☐ Create <code>apps/snake.c</code> with game loop<br>
+      ☐ Handle WASD keyboard input<br>
+      ☐ Draw snake and food using the framebuffer API<br>
+      ☐ Add game-over screen with score<br>
+      ☐ Register in Start menu as app #9</p>
+    </div>
+  </div>
+  <p style="margin-top: 0.6rem; font-size: 0.95rem;">Tres preguntas que todo issue debe responder:</p>
+  <div class="grid-3">
+    <div class="card"><h4>QUÉ</h4><p style="font-size: 0.9rem;">¿Qué hay que hacer concretamente?</p></div>
+    <div class="card"><h4>POR QUÉ</h4><p style="font-size: 0.9rem;">¿Por qué importa? ¿Qué problema resuelve?</p></div>
+    <div class="card"><h4>CÓMO</h4><p style="font-size: 0.9rem;">¿Qué pasos hay que dar? (checklist)</p></div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 7: PRÁCTICA - SESIÓN DE PLANEACIÓN ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B1 · PRÁCTICA · 9 MIN</div>
+  <div class="slide-num">07</div>
+  <h2>Mini sesión de <span class="copper">planeación</span></h2>
+  <p>Vamos a crear <strong>3 issues juntos</strong> para CopperOS. Pensá en cosas que querés agregar o mejorar.</p>
+  <p style="margin-top: 0.6rem;">Ideas para inspirarte (elegí o proponé las tuyas):</p>
+  <div class="grid">
+    <div class="card">
+      <h4>Features nuevas</h4>
+      <ul style="margin: 0.3rem 0;">
+        <li style="font-size: 0.9rem;">Juego de Snake como app #9</li>
+        <li style="font-size: 0.9rem;">Reloj en la barra superior</li>
+        <li style="font-size: 0.9rem;">Cambiar wallpaper desde Settings</li>
+        <li style="font-size: 0.9rem;">Modo oscuro / claro</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Mejoras técnicas</h4>
+      <ul style="margin: 0.3rem 0;">
+        <li style="font-size: 0.9rem;">Mejorar el README con badges</li>
+        <li style="font-size: 0.9rem;">Crear CONTRIBUTING.md</li>
+        <li style="font-size: 0.9rem;">Mover PNGs a screenshots/</li>
+        <li style="font-size: 0.9rem;">Documentar la arquitectura</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top: 0.8rem;">Para cada uno: en GitHub → <strong>Issues</strong> → <strong>New issue</strong> → llenar título, descripción con QUÉ/POR QUÉ/CÓMO, agregar labels.</p>
+  <div class="tip">
+    <strong>🎯 Objetivo:</strong> terminar el bloque con 3 issues nuevos abiertos en CopperOS.
+    Anotá los números — los vamos a usar en los próximos bloques.
+  </div>
+</section>
+
+<!-- ===== SLIDE 8: BLOQUE 2 DIVIDER ===== -->
+<section class="slide divider-slide">
+  <div class="slide-tag">BLOQUE 2 / 22 MIN</div>
+  <div class="slide-num">08</div>
+  <div class="number">02</div>
+  <h1 style="margin-top: -2.5rem;"><span class="copper">Ramas</span>.</h1>
+  <p class="lead">Líneas de tiempo paralelas para experimentar sin miedo.</p>
+</section>
+
+<!-- ===== SLIDE 9: SIN RAMAS - EL PROBLEMA ===== -->
+<section class="slide">
+  <div class="slide-tag visual">B2 · VISUAL · 2 MIN</div>
+  <div class="slide-num">09</div>
+  <h2>Sin ramas: <span style="color: var(--red);">el problema</span></h2>
+  <p>Hasta ahora, todos tus commits van directo a <code>main</code>:</p>
+  <div class="branch-svg">
+    <svg viewBox="0 0 800 130" xmlns="http://www.w3.org/2000/svg">
+      <text x="20" y="40" fill="#4ade80" font-family="JetBrains Mono" font-size="16" font-weight="700">main</text>
+      <line x1="100" y1="65" x2="780" y2="65" stroke="#4ade80" stroke-width="3"/>
+      <circle cx="140" cy="65" r="10" fill="#4ade80"/>
+      <text x="120" y="100" fill="#8a8780" font-family="JetBrains Mono" font-size="11">commit</text>
+      <circle cx="240" cy="65" r="10" fill="#4ade80"/>
+      <text x="220" y="100" fill="#8a8780" font-family="JetBrains Mono" font-size="11">commit</text>
+      <circle cx="340" cy="65" r="10" fill="#ff6b6b"/>
+      <text x="305" y="100" fill="#ff6b6b" font-family="JetBrains Mono" font-size="11">¡error!</text>
+      <circle cx="440" cy="65" r="10" fill="#ff6b6b"/>
+      <text x="405" y="100" fill="#ff6b6b" font-family="JetBrains Mono" font-size="11">¡roto!</text>
+      <circle cx="540" cy="65" r="10" fill="#ff6b6b"/>
+      <text x="510" y="100" fill="#ff6b6b" font-family="JetBrains Mono" font-size="11">¡roto!</text>
+      <circle cx="640" cy="65" r="10" fill="#4ade80"/>
+      <text x="613" y="100" fill="#8a8780" font-family="JetBrains Mono" font-size="11">arregla</text>
+      <circle cx="740" cy="65" r="10" fill="#4ade80"/>
+      <text x="720" y="100" fill="#8a8780" font-family="JetBrains Mono" font-size="11">listo</text>
+    </svg>
+  </div>
+  <p>Cuando experimentás directo en main y algo sale mal, <strong>tu proyecto entero está roto</strong> hasta que lo arregles. Quien clona tu repo en ese momento recibe el código roto.</p>
+</section>
+
+<!-- ===== SLIDE 10: CON RAMAS - LA SOLUCIÓN ===== -->
+<section class="slide">
+  <div class="slide-tag visual">B2 · VISUAL · 3 MIN</div>
+  <div class="slide-num">10</div>
+  <h2>Con ramas: <span class="green">main siempre sano</span></h2>
+  <div class="branch-svg">
+    <svg viewBox="0 0 800 220" xmlns="http://www.w3.org/2000/svg">
+      <!-- main line -->
+      <text x="20" y="55" fill="#4ade80" font-family="JetBrains Mono" font-size="14" font-weight="700">main</text>
+      <line x1="100" y1="60" x2="780" y2="60" stroke="#4ade80" stroke-width="3"/>
+      <circle cx="140" cy="60" r="9" fill="#4ade80"/>
+      <circle cx="240" cy="60" r="9" fill="#4ade80"/>
+      <!-- branch off -->
+      <path d="M 240 60 Q 280 80, 290 120 L 290 150" stroke="#d97c2f" stroke-width="3" fill="none"/>
+      <!-- branch line -->
+      <text x="20" y="155" fill="#d97c2f" font-family="JetBrains Mono" font-size="14" font-weight="700">feat/snake</text>
+      <line x1="290" y1="150" x2="540" y2="150" stroke="#d97c2f" stroke-width="3"/>
+      <circle cx="350" cy="150" r="9" fill="#d97c2f"/>
+      <text x="320" y="185" fill="#8a8780" font-family="JetBrains Mono" font-size="10">init</text>
+      <circle cx="430" cy="150" r="9" fill="#ff6b6b"/>
+      <text x="405" y="185" fill="#ff6b6b" font-family="JetBrains Mono" font-size="10">bug</text>
+      <circle cx="510" cy="150" r="9" fill="#d97c2f"/>
+      <text x="480" y="185" fill="#8a8780" font-family="JetBrains Mono" font-size="10">fix</text>
+      <!-- merge back -->
+      <path d="M 510 150 Q 560 130, 580 80 L 580 60" stroke="#d97c2f" stroke-width="3" fill="none"/>
+      <circle cx="580" cy="60" r="10" fill="#b06cf2"/>
+      <text x="555" y="40" fill="#b06cf2" font-family="JetBrains Mono" font-size="10">merge</text>
+      <circle cx="680" cy="60" r="9" fill="#4ade80"/>
+    </svg>
+  </div>
+  <p>Mientras experimentás en <code style="color: var(--copper-bright);">feat/snake</code>, <strong>main no se entera</strong>. Cuando todo funciona, mergeás. Si no, tirás la rama.</p>
+  <div class="magic">
+    <strong>🪄 La magia:</strong> main siempre representa el "código que sabemos que funciona".
+    Las ramas son donde vive el "código que estamos probando".
+  </div>
+</section>
+
+<!-- ===== SLIDE 11: 4 RAZONES PARA USAR RAMAS ===== -->
+<section class="slide">
+  <div class="slide-tag theory">B2 · TEORÍA · 2 MIN</div>
+  <div class="slide-num">11</div>
+  <h2>4 razones para usar ramas <span class="copper">aunque trabajes solo</span></h2>
+  <div class="grid">
+    <div class="card">
+      <h4>1. EXPERIMENTAR SIN MIEDO</h4>
+      <p>¿Y si reescribo el File Manager? Lo probás en una rama. Si fracasa, la borrás. Main intacto.</p>
+    </div>
+    <div class="card">
+      <h4>2. MÚLTIPLES COSAS A LA VEZ</h4>
+      <p>Estás haciendo Snake pero también querés arreglar un bug del kernel. Dos ramas, dos contextos, no se pisan.</p>
+    </div>
+    <div class="card">
+      <h4>3. MAIN SIEMPRE COMPILA</h4>
+      <p>Si alguien clona tu repo, lo que baja DEBE funcionar. El código roto vive en ramas, no en main.</p>
+    </div>
+    <div class="card">
+      <h4>4. ENTRENAR EL HÁBITO</h4>
+      <p>En cualquier empresa de software, nadie pushea directo a main. Ya vas aprendiendo el ritmo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 12: CONVENCIÓN DE NOMBRES ===== -->
+<section class="slide">
+  <div class="slide-tag theory">B2 · TEORÍA · 2 MIN</div>
+  <div class="slide-num">12</div>
+  <h2>Cómo nombrar tus ramas</h2>
+  <p>Formato: <code style="color: var(--copper-bright); font-size: 1.1rem;">tipo/descripcion-corta</code></p>
+  <table style="width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.95rem;">
+    <thead>
+      <tr style="border-bottom: 1px solid var(--line);">
+        <th style="text-align: left; padding: 8px 12px; color: var(--copper-bright); font-size: 0.75rem; text-transform: uppercase;">Prefijo</th>
+        <th style="text-align: left; padding: 8px 12px; color: var(--copper-bright); font-size: 0.75rem; text-transform: uppercase;">Para qué</th>
+        <th style="text-align: left; padding: 8px 12px; color: var(--copper-bright); font-size: 0.75rem; text-transform: uppercase;">Ejemplo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom: 1px solid var(--line);"><td style="padding: 8px 12px;"><code>feat/</code></td><td style="padding: 8px 12px;">Feature nueva</td><td style="padding: 8px 12px;"><code>feat/snake-app</code></td></tr>
+      <tr style="border-bottom: 1px solid var(--line);"><td style="padding: 8px 12px;"><code>fix/</code></td><td style="padding: 8px 12px;">Arreglar un bug</td><td style="padding: 8px 12px;"><code>fix/vesa-fallback</code></td></tr>
+      <tr style="border-bottom: 1px solid var(--line);"><td style="padding: 8px 12px;"><code>docs/</code></td><td style="padding: 8px 12px;">Documentación</td><td style="padding: 8px 12px;"><code>docs/contributing-guide</code></td></tr>
+      <tr style="border-bottom: 1px solid var(--line);"><td style="padding: 8px 12px;"><code>refactor/</code></td><td style="padding: 8px 12px;">Reorganizar código</td><td style="padding: 8px 12px;"><code>refactor/repo-structure</code></td></tr>
+      <tr><td style="padding: 8px 12px;"><code>chore/</code></td><td style="padding: 8px 12px;">Tareas de mantenimiento</td><td style="padding: 8px 12px;"><code>chore/update-gitignore</code></td></tr>
+    </tbody>
+  </table>
+  <div class="tip" style="margin-top: 1rem;">
+    <strong>💡 Tip:</strong> el nombre de la rama debe matchear con el tipo del issue que estás resolviendo.
+    Issue #5 dice "Add Snake game" → rama <code>feat/snake-app</code>.
+  </div>
+</section>
+
+<!-- ===== SLIDE 13: PRÁCTICA RAMAS - CREAR ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B2 · PRÁCTICA · 6 MIN</div>
+  <div class="slide-num">13</div>
+  <h2>Crear tu primera rama</h2>
+  <p>Elegí <strong>uno de los issues</strong> que creamos hace 15 minutos. Vamos a trabajar en él.</p>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL — CopperOS</div></div>
+    <pre><code><span class="cmt"># 1. Asegurate de estar en main y al día</span>
+<span class="cmd">git checkout</span> main
+<span class="cmd">git status</span>
+
+<span class="cmt"># 2. Crear rama Y moverte a ella en un solo comando</span>
+<span class="cmd">git checkout -b</span> <span class="br">feat/snake-app</span>
+
+<span class="cmt"># 3. Verificar</span>
+<span class="cmd">git branch</span>
+<span class="cmt"># Salida:</span>
+<span class="cmt">#   * feat/snake-app    ← el asterisco indica dónde estás</span>
+<span class="cmt">#     main</span></code></pre>
+  </div>
+  <div class="tip">
+    <strong>👀 Mirá VS Code:</strong> en la esquina inferior izquierda, antes decía <code>main</code>.
+    Ahora dice <code>feat/snake-app</code>. Ese es tu indicador visual de en qué rama estás trabajando.
+  </div>
+</section>
+
+<!-- ===== SLIDE 14: PRÁCTICA RAMAS - COMMITS ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B2 · PRÁCTICA · 7 MIN</div>
+  <div class="slide-num">14</div>
+  <h2>Trabajar en la rama</h2>
+  <p>Hacé 2-3 cambios chicos relacionados con el issue elegido. Por ejemplo, si el issue es "Add Snake game":</p>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL — en la rama feat/snake-app</div></div>
+    <pre><code><span class="cmt"># Crear el archivo del juego (vacío por ahora)</span>
+<span class="cmd">touch</span> apps/snake.c
+
+<span class="cmt"># Editarlo: poner el esqueleto básico (función init, main loop)</span>
+<span class="cmd">code</span> apps/snake.c
+
+<span class="cmt"># Primer commit en la rama</span>
+<span class="cmd">git add</span> apps/snake.c
+<span class="cmd">git commit -m</span> <span class="str">"feat(apps): add Snake game skeleton (#5)"</span>
+
+<span class="cmt"># Segundo commit: agregar el manejo de input WASD</span>
+<span class="cmt"># (modificar snake.c)</span>
+<span class="cmd">git add</span> apps/snake.c
+<span class="cmd">git commit -m</span> <span class="str">"feat(apps): handle WASD input in Snake (#5)"</span>
+
+<span class="cmt"># Ver los commits que llevás en la rama</span>
+<span class="cmd">git log --oneline</span> -5</code></pre>
+  </div>
+  <p style="font-size: 0.95rem; color: var(--fg-dim); margin-top: 0.6rem;">
+    Cada commit referencia el issue con <code>(#5)</code>. Avanzás un paso a la vez del checklist del issue.
+  </p>
+</section>
+
+<!-- ===== SLIDE 15: SWITCHING DEMO ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B2 · PRÁCTICA · 2 MIN</div>
+  <div class="slide-num">15</div>
+  <h2>Demostración: <span class="copper">cambiar entre ramas</span></h2>
+  <p>Vamos a ver con tus propios ojos que main no cambió:</p>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL</div></div>
+    <pre><code><span class="cmt"># Estás en feat/snake-app. snake.c existe.</span>
+<span class="cmd">ls</span> apps/snake.c     <span class="cmt"># lo encuentra ✓</span>
+
+<span class="cmt"># Cambiar a main</span>
+<span class="cmd">git checkout</span> main
+
+<span class="cmt"># ¿Snake.c existe en main?</span>
+<span class="cmd">ls</span> apps/snake.c     <span class="cmt"># NO LO ENCUENTRA ✗</span>
+
+<span class="cmt"># Mirá VS Code: snake.c desapareció del explorer</span>
+
+<span class="cmt"># Volver a la rama</span>
+<span class="cmd">git checkout</span> feat/snake-app
+
+<span class="cmt"># Snake.c volvió</span>
+<span class="cmd">ls</span> apps/snake.c     <span class="cmt"># lo encuentra otra vez ✓</span></code></pre>
+  </div>
+  <p class="big" style="margin-top: 0.8rem; color: var(--purple); font-style: italic;">
+    Magia. Las ramas son universos paralelos.
+  </p>
+</section>
+
+<!-- ===== SLIDE 16: BLOQUE 3 DIVIDER ===== -->
+<section class="slide divider-slide">
+  <div class="slide-tag">BLOQUE 3 / 18 MIN</div>
+  <div class="slide-num">16</div>
+  <div class="number">03</div>
+  <h1 style="margin-top: -2.5rem;">Pull <span class="copper">Requests</span>.</h1>
+  <p class="lead">"Propongo que mergees mi rama a main."</p>
+</section>
+
+<!-- ===== SLIDE 17: QUÉ ES UN PR (VISUAL) ===== -->
+<section class="slide">
+  <div class="slide-tag visual">B3 · VISUAL · 3 MIN</div>
+  <div class="slide-num">17</div>
+  <h2>El flujo completo, <span class="copper">visualizado</span></h2>
+  <div class="flow">
+    <div class="flow-step"><span class="icon">📝</span><span class="label">1. Issue</span></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step"><span class="icon">🌿</span><span class="label">2. Branch</span></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step"><span class="icon">💾</span><span class="label">3. Commits</span></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step"><span class="icon">⬆️</span><span class="label">4. Push</span></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step active"><span class="icon">🔀</span><span class="label">5. PR</span></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step"><span class="icon">✅</span><span class="label">6. Merge</span></div>
+  </div>
+  <p>Un <strong>Pull Request</strong> es la <span class="copper">conversación</span> sobre tus cambios antes de mergearlos a main. Una propuesta que dice:</p>
+  <div class="quote">
+    "Hice X commits en la rama Y. Propongo agregar estos cambios a main. Acá está el diff completo. ¿Lo revisás?"
+  </div>
+  <p style="margin-top: 0.6rem;">En GitHub, un PR te muestra:</p>
+  <ul>
+    <li>Qué archivos cambiaron (en verde lo nuevo, en rojo lo eliminado)</li>
+    <li>Cada línea modificada, lado a lado</li>
+    <li>Espacio para comentarios y discusión</li>
+    <li>Un botón verde mágico: <strong style="color: var(--green);">Merge pull request</strong></li>
+  </ul>
+</section>
+
+<!-- ===== SLIDE 18: PR MOCKUP ===== -->
+<section class="slide">
+  <div class="slide-tag visual">B3 · VISUAL · 2 MIN</div>
+  <div class="slide-num">18</div>
+  <h2>Así se ve un <span class="copper">PR real</span></h2>
+  <div class="pr-mock">
+    <div class="pr-header">
+      <div class="pr-title">feat(apps): add Snake game</div>
+      <div class="pr-meta">
+        <span class="status-open" style="background: #238636; color: white; padding: 3px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 600;">● Open</span>
+        Aladeltaios wants to merge 3 commits into
+        <span class="branch">main</span> from <span class="branch">feat/snake-app</span>
+      </div>
+    </div>
+    <div class="pr-body">
+      <p><strong>Closes #5</strong></p>
+      <p style="margin-top: 0.5rem;">Adds a Snake game as the 9th built-in app. Uses WASD for movement, draws on the framebuffer, shows game-over with final score.</p>
+    </div>
+    <div class="diff-mock">
+      <span class="ctx">+++ apps/snake.c</span>
+      <span class="add">+#include "../kernel/framebuffer.h"</span>
+      <span class="add">+</span>
+      <span class="add">+void snake_init(void) {</span>
+      <span class="add">+    // initialize game state</span>
+      <span class="add">+}</span>
+    </div>
+    <div class="pr-merge">
+      <span class="merge-btn">✓ Merge pull request</span>
+      <span style="color: #7d8590; font-size: 0.85rem;">3 commits ready to merge</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 19: CLOSES #N ===== -->
+<section class="slide">
+  <div class="slide-tag theory">B3 · TEORÍA · 2 MIN</div>
+  <div class="slide-num">19</div>
+  <h2>La frase mágica: <code style="color: var(--purple); font-size: 1.2rem;">Closes #N</code></h2>
+  <p>Si en la descripción del PR escribís:</p>
+  <pre style="margin: 1rem 0;"><code>Closes #5</code></pre>
+  <p>Cuando el PR se mergea, GitHub <strong>cierra automáticamente</strong> el issue #5.</p>
+  <div class="flow" style="margin: 1.5rem 0;">
+    <div class="gh-mock" style="padding: 0.8rem; margin: 0;">
+      <span class="status-open" style="font-size: 0.7rem;">● Open</span>
+      <span style="color: #c9d1d9; font-size: 0.9rem; margin-left: 0.5rem;">Issue #5</span>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div style="background: var(--panel); border: 1px solid var(--purple); padding: 0.6rem 1rem; border-radius: 6px; color: var(--purple); font-size: 0.85rem;">
+      🔀 Merge PR
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="gh-mock" style="padding: 0.8rem; margin: 0;">
+      <span class="status-closed" style="font-size: 0.7rem;">✓ Closed</span>
+      <span style="color: #c9d1d9; font-size: 0.9rem; margin-left: 0.5rem;">Issue #5</span>
+    </div>
+  </div>
+  <div class="magic">
+    <strong>🪄 Por qué es mágico:</strong> tu PR documenta el QUÉ y POR QUÉ. El issue documenta el PROBLEMA.
+    Al cerrarse juntos, GitHub teje una conversación que tu yo del futuro puede leer.
+    Otras palabras que funcionan igual: <code>Fixes #N</code>, <code>Resolves #N</code>.
+  </div>
+</section>
+
+<!-- ===== SLIDE 20: PRÁCTICA PUSH ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B3 · PRÁCTICA · 4 MIN</div>
+  <div class="slide-num">20</div>
+  <h2>Paso 1: subir la rama a GitHub</h2>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL — en feat/snake-app</div></div>
+    <pre><code><span class="cmt"># Primera vez que subís ESTA rama: usar -u origin</span>
+<span class="cmd">git push -u origin</span> feat/snake-app
+
+<span class="cmt"># Salida esperada:</span>
+<span class="cmt">#   * [new branch]      feat/snake-app -> feat/snake-app</span>
+<span class="cmt">#   Branch 'feat/snake-app' set up to track 'origin/feat/snake-app'.</span></code></pre>
+  </div>
+  <p class="big" style="margin-top: 1rem;">
+    Andá a tu repo: <code style="font-size: 0.85rem;">github.com/Aladeltaios/CopperOS-entire-system</code>
+  </p>
+  <p>GitHub detecta la rama nueva y muestra un banner amarillo arriba:</p>
+  <div style="font-family: monospace; padding: 12px; background: #3a3520; border: 1px solid #6b5b1a; border-radius: 4px; color: #ffd166; margin-top: 0.5rem; font-size: 0.92rem;">
+    feat/snake-app had recent pushes a few seconds ago&nbsp;&nbsp;
+    <span style="background: #2da44e; color: white; padding: 4px 12px; border-radius: 4px; font-weight: bold; display: inline-block;">Compare &amp; pull request</span>
+  </div>
+  <p style="margin-top: 0.8rem;">Click ese botón verde.</p>
+</section>
+
+<!-- ===== SLIDE 21: PRÁCTICA - ESCRIBIR PR ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B3 · PRÁCTICA · 5 MIN</div>
+  <div class="slide-num">21</div>
+  <h2>Paso 2: escribir un PR <span class="copper">decente</span></h2>
+  <p>La descripción del PR le habla a <strong>tu yo del futuro</strong>.</p>
+  <div class="card">
+    <h4>Plantilla sugerida</h4>
+    <pre style="margin-top: 0.4rem; font-size: 0.85rem;"><code><span class="kw">Título:</span> feat(apps): add Snake game skeleton
+
+<span class="kw">Descripción:</span>
+
+Closes #5
+
+## Qué hace este PR
+
+Agrega el esqueleto del juego Snake como app #9 de CopperOS.
+
+## Cambios
+
+- Crea `apps/snake.c` con el game loop básico
+- Implementa manejo de input WASD
+- (queda pendiente: dibujar en framebuffer + game over screen)
+
+## Cómo probar
+
+- `make` debería seguir compilando sin errores
+- (las pruebas reales del juego van en próximos PRs)</code></pre>
+  </div>
+  <p style="margin-top: 0.6rem; font-size: 0.95rem;">Después, en la pestaña <strong>"Files changed"</strong>, mirá el diff línea por línea.</p>
+</section>
+
+<!-- ===== SLIDE 22: PRÁCTICA - MERGEAR ===== -->
+<section class="slide">
+  <div class="slide-tag practice">B3 · PRÁCTICA · 4 MIN</div>
+  <div class="slide-num">22</div>
+  <h2>Paso 3: mergear y limpiar</h2>
+  <ol>
+    <li>Click en <strong>Create pull request</strong></li>
+    <li>Como sos dueño del repo, mergeás vos mismo</li>
+    <li>Click en <strong style="color: var(--green);">Merge pull request</strong> → <strong>Confirm merge</strong></li>
+    <li>GitHub te ofrece <strong>Delete branch</strong> — borrala</li>
+    <li>Volvé a Issues — verás que <strong>#5 se cerró automáticamente</strong> ✨</li>
+  </ol>
+  <p style="margin-top: 0.8rem;">Después, en tu terminal:</p>
+  <div class="terminal-mock">
+    <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="label">TERMINAL</div></div>
+    <pre><code><span class="cmt"># Volver a main y bajar el merge</span>
+<span class="cmd">git checkout</span> main
+<span class="cmd">git pull</span>
+
+<span class="cmt"># Borrar la rama local (ya cumplió su función)</span>
+<span class="cmd">git branch -d</span> feat/snake-app
+
+<span class="cmt"># Verificar: main tiene los commits de la rama</span>
+<span class="cmd">git log --oneline</span> -10</code></pre>
+  </div>
+</section>
+
+<!-- ===== SLIDE 23: RECAP VISUAL ===== -->
+<section class="slide">
+  <div class="slide-tag">RECAP</div>
+  <div class="slide-num">23</div>
+  <h2>El ciclo completo que <span class="copper">ya dominás</span></h2>
+  <div class="recap-grid">
+    <div class="recap-item done"><span class="check">✓</span>Crear issue<br>con QUÉ/POR QUÉ/CÓMO</div>
+    <div class="recap-item done"><span class="check">✓</span>Crear rama<br>con nombre convencional</div>
+    <div class="recap-item done"><span class="check">✓</span>Hacer commits<br>chicos en la rama</div>
+    <div class="recap-item done"><span class="check">✓</span>Push -u origin<br>subir la rama</div>
+    <div class="recap-item done"><span class="check">✓</span>Abrir PR<br>con Closes #N</div>
+    <div class="recap-item done"><span class="check">✓</span>Mergear<br>y borrar rama</div>
+  </div>
+  <p class="big" style="margin-top: 1.2rem;">
+    Este es el flujo <span class="copper">exacto</span> que usa<br>
+    cualquier equipo de software del mundo.
+  </p>
+  <p class="big" style="margin-top: 0.8rem;">
+    La única diferencia: en equipos grandes,<br>
+    <strong>otra persona</strong> revisa el PR antes del merge.
+  </p>
+</section>
+
+<!-- ===== SLIDE 24: CHEATSHEET ===== -->
+<section class="slide">
+  <div class="slide-tag">REFERENCIA</div>
+  <div class="slide-num">24</div>
+  <h2>Cheatsheet de <span class="copper">hoy</span></h2>
+  <div class="two-col">
+    <div>
+      <h4 style="color: var(--copper-bright); font-family: monospace; text-transform: uppercase; font-size: 0.78rem; margin-bottom: 0.5rem;">Ramas</h4>
+      <pre style="font-size: 0.82rem;"><code><span class="cmd">git branch</span>            <span class="cmt"># listar</span>
+<span class="cmd">git checkout -b</span> &lt;n&gt;    <span class="cmt"># crear y entrar</span>
+<span class="cmd">git checkout</span> main      <span class="cmt"># cambiar</span>
+<span class="cmd">git branch -d</span> &lt;n&gt;      <span class="cmt"># borrar local</span></code></pre>
+      <h4 style="color: var(--purple); font-family: monospace; text-transform: uppercase; font-size: 0.78rem; margin-bottom: 0.5rem; margin-top: 1rem;">Sync con GitHub</h4>
+      <pre style="font-size: 0.82rem;"><code><span class="cmd">git push -u origin</span> &lt;n&gt;
+<span class="cmd">git push</span>
+<span class="cmd">git pull</span></code></pre>
+    </div>
+    <div>
+      <h4 style="color: var(--blue); font-family: monospace; text-transform: uppercase; font-size: 0.78rem; margin-bottom: 0.5rem;">Issues (en GitHub)</h4>
+      <pre style="font-size: 0.82rem;"><code><span class="cmt"># Issue: QUÉ + POR QUÉ + CÓMO</span>
+<span class="cmt"># Labels: enhancement, bug,</span>
+<span class="cmt">#         docs, good first issue</span>
+<span class="cmt"># Referenciar en commits: (#N)</span></code></pre>
+      <h4 style="color: var(--green); font-family: monospace; text-transform: uppercase; font-size: 0.78rem; margin-bottom: 0.5rem; margin-top: 1rem;">Pull Requests</h4>
+      <pre style="font-size: 0.82rem;"><code><span class="cmt"># En descripción: Closes #N</span>
+<span class="cmt"># Cierra issue automáticamente</span>
+<span class="cmt"># Borrar rama después del merge</span></code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 25: DESAFÍO ===== -->
+<section class="slide">
+  <div class="slide-tag">DESAFÍO / PARA CASA</div>
+  <div class="slide-num">25</div>
+  <h1>Tu misión<br>esta <span class="copper">semana</span>.</h1>
+  <p class="big" style="margin-top: 0.8rem;">
+    Cerrá los otros 2 issues que creamos hoy, cada uno con su ciclo completo.
+  </p>
+  <ul class="checklist" style="margin-top: 1rem;">
+    <li>Para CADA uno de los 2 issues que quedan abiertos:</li>
+    <li>Crear una rama con el nombre apropiado (<code>feat/X</code>, <code>docs/Y</code>, etc.)</li>
+    <li>Hacer 2-4 commits chicos en la rama, referenciando el issue con <code>(#N)</code></li>
+    <li>Pushear, abrir PR con <code>Closes #N</code> en la descripción</li>
+    <li>Mergear y borrar la rama (local y remota)</li>
+  </ul>
+  <div class="challenge-box" style="margin-top: 1rem;">
+    <div class="label">🎯 Bonus</div>
+    <p style="margin-top: 0.3rem; font-size: 0.95rem;">Pushear también los commits del CHANGELOG que quedaron locales de la sesión 2.
+    Pista: están en main, los podés pushear directo esta vez (excepción única, porque son anteriores a saber ramas).</p>
+  </div>
+</section>
+
+<!-- ===== SLIDE 26: CIERRE ===== -->
+<section class="slide">
+  <div class="slide-tag">CIERRE</div>
+  <div class="slide-num">26 / 26</div>
+  <h1>Hoy aprendiste<br>a <span class="green">trabajar como un equipo</span>.</h1>
+  <p class="big" style="margin-top: 1.2rem;">
+    Planear con issues. Aislar trabajo en ramas.<br>
+    Proponer cambios con PRs. Cerrar el círculo con merges.
+  </p>
+  <p class="big" style="margin-top: 1rem;">
+    Aunque CopperOS lo hagas vos solo, ahora trabajás<br>
+    con el mismo flujo que <span class="copper">Linus</span>, <span class="copper">Microsoft</span>, y <span class="copper">Google</span>.
+  </p>
+  <p class="big" style="margin-top: 1.2rem; color: var(--copper-bright);">
+    Próxima sesión: <strong>terminal a fondo</strong>.<br>
+    Pipes, grep, find. Vas a entender qué hace <code>make</code>.
+  </p>
+  <p style="color: var(--fg-dim); margin-top: 1.5rem; font-size: 0.9rem; text-align: right;">
+    fin. // CopperOS con workflow profesional
+  </p>
+</section>
+
+</body>
+</html>
